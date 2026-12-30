@@ -69,6 +69,11 @@
     display:inline-flex; align-items:center; gap:5px; font-family:inherit;
     transition:background-color .15s ease, color .15s ease;
   }
+  #env-test{
+    font-size:var(--fs-xs); font-weight:700; letter-spacing:.04em; vertical-align:middle;
+    padding:2px 8px; margin-left:6px; border-radius:var(--r-full);
+    background:var(--red-soft); color:var(--red);
+  }
   #badge.ok{background:var(--green-soft); color:var(--green-ink);}
   #badge.off{background:var(--amber-soft); color:var(--amber);}
   main{padding:14px; max-width:560px; margin:0 auto;}
@@ -192,7 +197,7 @@
 </head>
 <body>
 <header>
-  <h1>Kto, komu, koľko...</h1>
+  <h1>Kto, komu, koľko... <span id="env-test" hidden>TEST</span></h1>
   <button id="badge" onclick="syncNow()">…</button>
 </header>
 <main>
@@ -213,8 +218,19 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
   navigator.serviceWorker.register("./sw.js");
 }
 
+/* ---------- environment ---------- */
+// Must equal SERVER_VERSION in backend/Code.gs; the deploy script refuses to deploy otherwise.
+const APP_VERSION = "2.1.0";
+// scripts/deploy-backend.sh reads the deployment ids from these two lines.
+const PROD_SYNC_URL = "https://script.google.com/macros/s/AKfycbz0AfCGqU27goiraoFc0Q-Ea8N7mh0821J3jyKhUSZnXpjxqGUw9xtUGVKwfTVweKLY/exec";
+const TEST_SYNC_URL = "https://script.google.com/macros/s/AKfycbxRGbsPF_tsJbuYQGdmuJ05Jw4AjT0TwURWfrLd7miLlYyoxdl5yVI9OSKHUIQI0EEf/exec";
+/* Only the GitHub Pages copy talks to the family Sheet. Anywhere else – localhost,
+   or the laptop's IP opened on a phone – uses the test Sheet, so code that is
+   not merged yet can never write into the family ledger. */
+const IS_PROD = location.hostname === "stanislavgazda.github.io";
+const SYNC_URL = IS_PROD ? PROD_SYNC_URL : TEST_SYNC_URL;
+
 /* ---------- storage & state ---------- */
-const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbz0AfCGqU27goiraoFc0Q-Ea8N7mh0821J3jyKhUSZnXpjxqGUw9xtUGVKwfTVweKLY/exec";
 
 function loadLS(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
 /* Returns false when the browser quota is full – a queued receipt photo is the
@@ -222,7 +238,7 @@ function loadLS(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(
 function saveLS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
 function defaultSettings(){
   return {
-    currency:"€", syncUrl:DEFAULT_SYNC_URL, updatedAt:0,
+    currency:"€", updatedAt:0,
     families:["Baba Soňa","Hupčíkovci","Gazdovci"],
     components:[
       {name:"Polievka",price:0.80},
@@ -237,8 +253,16 @@ function defaultSettings(){
     ]
   };
 }
-let S = Object.assign(defaultSettings(), loadLS("ms_settings", {}));
-if(!S.syncUrl) S.syncUrl = DEFAULT_SYNC_URL;
+/* syncUrl used to be a setting, and it travelled to the Sheet's Settings tab
+   with the rest – so a test Sheet copied from the family one handed the family
+   URL to localhost. The backend now comes from SYNC_URL; old copies on phones
+   and in the Sheet are dropped here instead of being synced on. */
+function settingsFrom(saved){
+  const {syncUrl, ...rest} = saved;
+  return Object.assign(defaultSettings(), rest);
+}
+let S = settingsFrom(loadLS("ms_settings", {}));
+let serverVersion = "…"; // filled in by the first successful sync
 let PASS = loadLS("ms_pass", "");
 let ledger = loadLS("ms_ledger", []);
 let queue  = loadLS("ms_queue", []);
@@ -324,8 +348,7 @@ function saveSettings(){
   }, 800);
 }
 function adoptServerSettings(s){
-  S = Object.assign(defaultSettings(), s);
-  if(!S.syncUrl) S.syncUrl = DEFAULT_SYNC_URL;
+  S = settingsFrom(s);
   saveLS("ms_settings", S);
   meal = null;
 }
@@ -334,18 +357,20 @@ function saveLedger(){ saveLS("ms_ledger",ledger); }
 /* ---------- sync ---------- */
 function setBadge(mode){
   const b = $("#badge");
-  if(mode==="local"){ b.textContent="Len lokálne"; b.className=""; }
-  else if(mode==="sync"){ b.innerHTML=ico("spinner","spin")+"Synchronizuje sa…"; b.className=""; }
+  if(mode==="sync"){ b.innerHTML=ico("spinner","spin")+"Synchronizuje sa…"; b.className=""; }
   else if(mode==="ok"){ b.innerHTML=ico("check")+"Synchronizované"; b.className="ok"; }
   else { b.textContent="Offline ("+queue.length+" čaká)"; b.className="off"; }
 }
+function versionText(){
+  return "Verzia aplikácie "+APP_VERSION+" · servera "+serverVersion+(IS_PROD?"":" · testovací hárok");
+}
 async function apiGet(){
-  const r = await fetch(S.syncUrl + "?action=list&token=" + encodeURIComponent(PASS), {method:"GET"});
+  const r = await fetch(SYNC_URL + "?action=list&token=" + encodeURIComponent(PASS), {method:"GET"});
   return r.json();
 }
 async function apiPost(body){
   const payload = Object.assign({token:PASS}, body);
-  const r = await fetch(S.syncUrl, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
+  const r = await fetch(SYNC_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
   return r.json();
 }
 function askPass(msg){
@@ -387,7 +412,6 @@ async function syncNow(){
   finally{ syncing = false; }
 }
 async function syncRun(){
-  if(!S.syncUrl){ setBadge("local"); return; }
   if(!PASS && !askPass()){ setBadge("off"); return; }
   setBadge("sync");
   try{
@@ -398,6 +422,9 @@ async function syncRun(){
     }
     const res = await apiGet();
     if(!res.ok) throw new Error(res.error||"list failed");
+    // a server deployed before versioning existed sends no version
+    serverVersion = res.version || "neznáma";
+    $("#s-version").textContent = versionText();
     ledger = applyQueue(res.entries||[]);
     saveLedger();
     // kept only to feed quoteOfDay() – the app never lists them
@@ -423,7 +450,6 @@ async function syncRun(){
   if(currentTab==="balances") renderBalances();
 }
 async function sendOrQueue(body){
-  if(!S.syncUrl) return;
   try{
     const res = await apiPost(body);
     if(!res.ok) throw new Error(res.error||"failed");
@@ -990,11 +1016,9 @@ function renderSettings(){
     <label>Rodinné heslo</label>
     <input id="s-pass" value="${esc(PASS)}" placeholder="rovnaké ako v Apps Scripte">
     <div class="spacer"></div>
-    <label>URL webovej aplikácie Apps Script</label>
-    <input id="s-url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.syncUrl)}">
-    <div class="spacer"></div>
-    <button class="btn small" id="s-testurl">Uložiť a otestovať pripojenie</button>
-    <div class="muted" id="s-urlmsg" style="margin-top:6px">${S.syncUrl?"":"URL nie je nastavená – dáta zostávajú len na tomto zariadení."}</div>
+    <button class="btn small" id="s-testconn">Uložiť a otestovať pripojenie</button>
+    <div class="muted" id="s-connmsg" style="margin-top:6px"></div>
+    <div class="muted" id="s-version" style="margin-top:6px">${esc(versionText())}</div>
   </div>
   <div class="card">
     <h2>Rodiny</h2>
@@ -1043,22 +1067,19 @@ function renderSettings(){
   </div>
   ===== koniec zakomentovaného HTML ===== */
 
-  $("#s-testurl").onclick = async ()=>{
-    S.syncUrl = $("#s-url").value.trim(); saveLS("ms_settings",S);
+  $("#s-testconn").onclick = async ()=>{
     PASS = $("#s-pass").value.trim(); saveLS("ms_pass",PASS);
-    const msg=$("#s-urlmsg");
-    if(!S.syncUrl){ msg.textContent="URL vymazaná – lokálny režim."; setBadge("local"); return; }
+    const msg=$("#s-connmsg");
     msg.textContent="Testuje sa…";
     try{
       const res=await apiGet();
       if(res.ok){ msg.innerHTML=ico("check")+" Pripojené! "+(res.entries||[]).length+" záznamov v hárku."; syncNow(); }
       else msg.innerHTML=ico("x")+" Skript vrátil chybu: "+esc(res.error||"neznáma");
-    }catch(e){ msg.innerHTML=ico("alert")+" Nepodarilo sa pripojiť. Skontrolujte URL a nasadenie (prístup: Ktokoľvek)."; }
+    }catch(e){ msg.innerHTML=ico("alert")+" Nepodarilo sa pripojiť. Skontrolujte internet a nasadenie skriptu (prístup: Ktokoľvek)."; }
   };
   $("#tab-settings").onchange = e=>{
     const t=e.target;
     if(t.id==="s-pass"){ PASS=t.value.trim(); saveLS("ms_pass",PASS); return; }
-    if(t.id==="s-url") return; // saved via test button
     if(t.id==="s-newquote") return; // a draft výrok is not a setting
     if(t.dataset.fam!==undefined){ const v=t.value.trim(); if(v) S.families[+t.dataset.fam]=v; }
     if(t.dataset.cname!==undefined){ S.components[+t.dataset.cname].name=t.value.trim()||"Položka"; }
@@ -1108,7 +1129,7 @@ function renderSettings(){
     const code=prompt("Vložte exportný kód:"); if(!code) return;
     try{
       const d=JSON.parse(code);
-      if(d.settings) { S=Object.assign(defaultSettings(),d.settings); saveLS("ms_settings",S); }
+      if(d.settings) { S=settingsFrom(d.settings); saveLS("ms_settings",S); }
       if(d.ledger){ ledger=d.ledger; saveLedger(); }
       if(d.queue){ queue=d.queue; saveLS("ms_queue",queue); }
       if(d.pass){ PASS=d.pass; saveLS("ms_pass",PASS); }
@@ -1152,7 +1173,7 @@ document.addEventListener("click", e=>{
   if(!e.target.closest(".info")) document.querySelectorAll(".info-pop.show").forEach(p=>p.classList.remove("show"));
 });
 window.addEventListener("online", syncNow);
-setBadge(S.syncUrl?"sync":"local");
+$("#env-test").hidden = IS_PROD;
 renderMeal(); renderBalances(); renderSettings();
 syncNow();
 </script>

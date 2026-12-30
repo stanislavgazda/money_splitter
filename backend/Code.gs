@@ -1,16 +1,22 @@
 /**
  * Money Splitter – Google Sheets backend (v3: password via Script Properties)
- * Paste this into Extensions → Apps Script of your Google Sheet.
+ * Deployed from the repo with `npm run deploy:test` / `npm run release`
+ * (see DEPLOYMENT.md) – don't edit it in the Apps Script editor, the next
+ * deploy overwrites the editor.
  *
- * 1. Set the password OUTSIDE the code (so this file is safe to keep in a
- *    public git repo): in the Apps Script editor go to
- *    Project Settings (⚙️) → Script Properties → Add script property:
- *      Property: TOKEN      Value: <your family password>
- * 2. Deploy → Manage deployments → edit (pencil) → Version: New version → Deploy.
- *    (This keeps the same /exec URL.)
+ * Settings that differ per Sheet live in Project Settings (⚙️) → Script
+ * Properties, never in this file, so it is safe in a public repo and the same
+ * code runs against the test and the family Sheet:
+ *   TOKEN           the family password (required – without it every request is refused)
+ *   GEMINI_API_KEY  for bill scanning
+ *   PHOTO_FOLDER    Drive folder for receipt photos (required in every Sheet except the family one – see getPhotoFolder_)
  *
  * Changing the password later = just edit the script property; no redeploy needed.
  */
+
+// Must equal APP_VERSION in pwa/index.html; the deploy script refuses to deploy otherwise.
+var SERVER_VERSION = '2.1.0';
+
 function getToken_() {
   return PropertiesService.getScriptProperties().getProperty('TOKEN');
 }
@@ -146,7 +152,7 @@ function doGet(e) {
         } catch (err) { /* skip malformed row */ }
       }
     }
-    return json_({ ok: true, entries: entries, settings: readSettings_(), quotes: readQuotes_() });
+    return json_({ ok: true, entries: entries, settings: readSettings_(), quotes: readQuotes_(), version: SERVER_VERSION });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
@@ -297,11 +303,26 @@ function doPost(e) {
  * Files are shared "anyone with the link" so the link works from the app and
  * straight from the sheet; the link itself is unguessable.
  */
-var PHOTO_FOLDER = 'Komu koľko – účtenky';
+var FAMILY_SCRIPT_ID = '1TMyiLytFbSnwwHKtv0FR4B6QXzF2aCuRFTWkJF0efCVwJ-wIpMZch0oG'; // same id as in backend/clasp-prod.json
+var FAMILY_PHOTO_FOLDER = 'Komu koľko – účtenky';
 
+/* True only in the Apps Script project of the family Sheet.
+   Example: run by the family Sheet -> true; run by the test Sheet or any new copy -> false.
+   Why: a copy of the Sheet gets the same code but a new script id, so it can never pass for the family one. */
+function isFamilyScript_() {
+  return ScriptApp.getScriptId() === FAMILY_SCRIPT_ID;
+}
+
+/* Returns the Drive folder for this Sheet's receipt photos and creates it on first use.
+   Example: family Sheet -> 'Komu koľko – účtenky'; test Sheet with PHOTO_FOLDER 'Komu koľko – účtenky TEST' -> that folder; a copy without PHOTO_FOLDER -> throws.
+   Why: all the scripts run as the same Google account and share one Drive, so a copy that forgot PHOTO_FOLDER must not fall back to the family's folder. */
 function getPhotoFolder_() {
-  var it = DriveApp.getFoldersByName(PHOTO_FOLDER);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER);
+  var name = isFamilyScript_()
+    ? FAMILY_PHOTO_FOLDER
+    : PropertiesService.getScriptProperties().getProperty('PHOTO_FOLDER');
+  if (!name) throw new Error('Set the PHOTO_FOLDER script property (see DEPLOYMENT.md).');
+  var it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
 }
 
 function savePhoto_(base64, mimeType, name) {
@@ -313,10 +334,18 @@ function savePhoto_(base64, mimeType, name) {
   return { id: file.getId(), url: 'https://drive.google.com/file/d/' + file.getId() + '/view' };
 }
 
+/* Moves the receipt photo of a deleted entry to the Drive trash.
+   Example: '{"id":"mtx8","photoId":"1o-Y"}' -> the family Sheet trashes file 1o-Y wherever it lies in Drive; any other Sheet trashes it only from its own photo folder; an entry without photoId -> nothing happens.
+   Why: the test Sheet is a copy of the family one, so its rows carry the family's photo ids, and deleting such a row in test must not trash the family's receipt. */
 function trashPhoto_(jsonText) {
   try {
     var en = JSON.parse(jsonText);
-    if (en && en.photoId) DriveApp.getFileById(en.photoId).setTrashed(true);
+    if (!en || !en.photoId) return;
+    var file = DriveApp.getFileById(en.photoId);
+    // A Drive file has one parent folder, so next() is the folder the photo lies in.
+    if (isFamilyScript_() || file.getParents().next().getId() === getPhotoFolder_().getId()) {
+      file.setTrashed(true);
+    }
   } catch (err) { /* no photo, or already gone */ }
 }
 
@@ -393,10 +422,12 @@ function testGemini() {
 }
 
 /**
- * Manual test – Run this ONCE after pasting the photo version: it triggers the
- * Drive authorization prompt and creates the receipts folder. Without it the
- * first photo upload fails silently and the entry is saved without a receipt.
+ * Manual test – Run this ONCE per Sheet: it triggers the Drive authorization
+ * prompt and creates the receipts folder. Without it the first photo upload
+ * fails silently and the entry is saved without a receipt. The log shows which
+ * folder is used, so on the test Sheet check it is the TEST one.
  */
 function testDrive() {
-  Logger.log('Folder ready: ' + getPhotoFolder_().getUrl());
+  var folder = getPhotoFolder_();
+  Logger.log('Folder ready: ' + folder.getName() + ' – ' + folder.getUrl());
 }
