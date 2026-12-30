@@ -1,0 +1,5 @@
+# Only these two files are the Apps Script project; everything else in
+# backend/ is clasp config and must not be pushed.
+**/**
+!Code.gs
+!appsscript.json

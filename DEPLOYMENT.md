@@ -4,43 +4,134 @@
 
 | File | Purpose |
 |---|---|
-| `pwa/index.html` | The app (sync URL hardcoded, password auth, settings sync) |
+| `pwa/index.html` | The app (backend URLs per environment, password auth, settings sync, `APP_VERSION`) |
 | `pwa/manifest.json` | PWA manifest (name, colors, icons) |
 | `pwa/sw.js` | Service worker – offline support + auto-updates |
 | `pwa/icon-192.png`, `pwa/icon-512.png` | App icons |
-| `google-apps-script.gs` | Updated backend (v2) – **must be redeployed** |
+| `backend/Code.gs` | Apps Script backend (`SERVER_VERSION`) |
+| `backend/appsscript.json` | Apps Script manifest (time zone, web-app access) |
+| `backend/clasp-test.json`, `backend/clasp-prod.json` | Which Apps Script project each environment deploys to |
+| `scripts/deploy-backend.sh` | Pushes the backend and updates the existing deployment |
 
-## Step 1 – Update the Apps Script (~3 min)
+## Two environments
 
-1. Open your Google Sheet → Extensions → Apps Script.
-2. Replace all code with the contents of `google-apps-script.gs`.
-3. Set the family password as a **Script Property** (not in the code, so the
-   `.gs` file is safe to commit to a public repo): Project Settings (⚙️) →
-   Script Properties → Add script property → Property `TOKEN`, Value = your password.
-4. **Deploy → Manage deployments → ✏️ edit → Version: New version → Deploy.**
-   Do NOT create a *new* deployment – editing the existing one keeps the same `/exec` URL that is hardcoded in the app.
-   (Later password changes need only step 3 – no redeploy.)
+| | **prod** – the family | **test** – you |
+|---|---|---|
+| App | <https://stanislavgazda.github.io/money_splitter/pwa/> (GitHub Pages, branch `main`) | <http://localhost:8010/> (`npm run dev`) |
+| Sheet | the family Sheet | **[Test] Money Splitter** (a copy) |
+| Backend deploy | `npm run release` | `npm run deploy:test` |
 
-The script now rejects every request without the password, and stores app settings (families, meal prices, currency) in a new **Settings** tab of the same Sheet.
+The app picks its backend from where it is opened (`IS_PROD` in
+`pwa/index.html`): only `stanislavgazda.github.io` talks to the family Sheet.
+Localhost – or your laptop's IP opened on a phone – always uses the test Sheet
+and shows a red **TEST** badge in the header. There is no URL to paste and
+nothing to switch back before merging.
 
-## Step 2 – Publish on GitHub Pages (~5 min, once)
+**⚙️ Nastavenia** shows `Verzia aplikácie 2.1.0 · servera 2.1.0`. If the two
+differ, the backend was not deployed for that release.
 
-1. Create a new **public** repo, e.g. `komu-kolko`.
-2. Push the **contents of the `pwa/` folder** to the repo root (so `index.html` is at the top level):
-   ```bash
-   cd pwa
-   git init
-   git add .
-   git commit -m "Komu kolko PWA"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/komu-kolko.git
-   git push -u origin main
-   ```
-3. On github.com: repo → **Settings → Pages** → Source: *Deploy from a branch* → Branch: `main`, folder `/ (root)` → Save.
-4. After ~1 minute the app is live at:
-   `https://<your-username>.github.io/komu-kolko/`
+## Once per computer
 
-## Step 3 – Install on each phone (~1 min)
+```bash
+npm install
+npx clasp login
+```
+
+Also turn on **Google Apps Script API** at
+<https://script.google.com/home/usersettings> (clasp cannot push without it).
+
+## Everyday work
+
+1. Branch: `git switch -c feat/...`. GitHub Pages only serves `main`, so
+   nothing on a branch reaches anyone's phone.
+2. `npm run dev` → open <http://localhost:8010/>, F12 → device toolbar
+   (Ctrl+Shift+M) for phone layout. Enter the **test** password when asked.
+3. Changed `backend/Code.gs`? `npm run deploy:test` – it pushes the code and
+   moves the test deployment to it (same `/exec` URL, new Apps Script version).
+   Uncommitted changes are fine here.
+
+What localhost cannot cover: real camera capture (desktop opens a file picker),
+iOS Safari, and installed-PWA behaviour. Worth one pass on a real phone after
+merging, before telling anyone the feature exists.
+
+## Releasing to the family
+
+1. Bump `APP_VERSION` in `pwa/index.html` **and** `SERVER_VERSION` in
+   `backend/Code.gs` to the same number (the deploy refuses mismatched ones).
+   Patch `2.1.1` for fixes, minor `2.2.0` for features.
+2. Run the review loop on the branch, in this order (Claude Code commands):
+   1. `/simplify` – first, because it rewrites code.
+   2. `/code-review` – looks for bugs in the simplified code.
+   3. `/security-review` and `npm audit` – last, on the code that will ship.
+
+   If a step changes code, review that change again. Then
+   `npm run deploy:test` and try the app on localhost once more.
+3. Merge the PR into `main` – GitHub Pages publishes the app in ~1 minute;
+   phones pick it up the next time the app is opened online.
+4. `git switch main && git pull`, then `npm run release`. It refuses unless
+   you are on a clean `main` equal to `origin/main` and the version is not
+   released yet; then it deploys the backend and creates the git tag `vX.Y.Z`.
+5. `git push origin vX.Y.Z`.
+
+Run step 4 for every release, even when only the app changed – that keeps the
+two versions in Nastavenia equal.
+
+**History and rollback:** releases are git tags (`git tag`); every backend
+deploy is a numbered version with the description `vX.Y.Z (commit)`
+(script.google.com → Deploy → Manage deployments). To roll the backend back,
+pick an older version there under ✏️ edit.
+
+Don't edit code in the Apps Script editor – the next deploy overwrites it.
+Script properties (below) are not code and are never touched by a deploy.
+
+## Script properties
+
+Per-Sheet settings live in the Apps Script editor → ⚙️ **Project Settings →
+Script properties**, not in the code:
+
+| Property | prod | test |
+|---|---|---|
+| `TOKEN` | family password | a different password, just as strong (the test Sheet holds a copy of real family data) |
+| `GEMINI_API_KEY` | key from <https://aistudio.google.com/apikey> | same key is fine |
+| `PHOTO_FOLDER` | *not set* (uses `Komu koľko – účtenky`) | `Komu koľko – účtenky TEST` |
+
+Without `TOKEN` the script refuses every request. Without `PHOTO_FOLDER` the
+test Sheet saves entries without their photos; it never touches the family
+folder, although both scripts run as your account and share one Drive. The
+backend knows the family Sheet by its script id (`FAMILY_SCRIPT_ID` in
+`backend/Code.gs`).
+
+Password change = edit `TOKEN`, no redeploy; then enter the new password on
+each phone (Settings tab or the prompt).
+
+## Setting up the test Sheet (once)
+
+Already done for **[Test] Money Splitter**; repeat only if you ever recreate it.
+
+1. Open the family Sheet → **File → Make a copy**. A copy rather than an empty
+   sheet means schema changes run against real data, at zero risk to the original.
+2. In the copy: **Extensions → Apps Script**, set the three script properties
+   from the table above (copies do **not** inherit them).
+3. ⚙️ Project Settings → copy the **Script ID** into `backend/clasp-test.json`.
+4. `npm run deploy:test` fails the first time because there is no deployment
+   yet – instead push once with
+   `npx clasp -P "$PWD/backend/clasp-test.json" push --force`, then in the editor
+   **Deploy → New deployment** → gear → **Web app**, Execute as **Me**, access
+   **Anyone**. Put the web app URL into `TEST_SYNC_URL` in `pwa/index.html`;
+   the deploy script reads the deployment id from it.
+5. Run **`testDrive`** in the editor (function dropdown → Run) and authorize
+   (*Advanced → Go to … (unsafe)* is expected for your own script). The log
+   must show the **TEST** folder.
+
+## GitHub Pages (set up once)
+
+This repo is public and published from **Settings → Pages** → *Deploy from a
+branch* → `main`, folder `/ (root)`. The app is the `pwa/` folder, so it lives at
+<https://stanislavgazda.github.io/money_splitter/pwa/>. If the repo ever moves
+to another account or a custom domain, update `IS_PROD` in `pwa/index.html`, or
+the published app will talk to the test Sheet.
+
+## Installing on a phone (~1 min)
 
 1. Open the URL in **Chrome** (Android) or **Safari** (iPhone).
 2. Enter the family password when prompted (once per device – it's remembered).
@@ -54,15 +145,10 @@ The app now has its own icon, opens fullscreen, and works offline (entries queue
 
 The third split mode photographs a receipt and lets you tag each item with a family.
 Extraction runs through Gemini, called server-side by the Apps Script, so the API
-key never appears in the public repo.
-
-1. Get a free API key at https://aistudio.google.com/apikey (same Google account is fine).
-2. Apps Script → Project Settings (⚙️) → Script Properties → Add:
-   Property `GEMINI_API_KEY`, Value = the key.
-3. Paste the updated `google-apps-script.gs` and redeploy (Manage deployments → edit → New version).
-
-Free-tier limits are far above family usage. If a scan fails, the app shows the
-server's error message (e.g. missing key, unreadable photo).
+key never appears in the public repo. It needs the `GEMINI_API_KEY` script
+property; free-tier limits are far above family usage. If a scan fails, the app
+shows the server's error message (e.g. missing key, unreadable photo).
+`testGemini` in the editor checks the key.
 
 ## Comments and saved receipts
 
@@ -81,77 +167,22 @@ photo. Files are shared *anyone with the link* so the link opens from the app
 and straight from the Sheet — the link itself is unguessable, but note the photo
 is not behind the family password.
 
-**Required once after pasting the new `google-apps-script.gs`:**
-
-1. In the Apps Script editor select the function `testDrive` and **Run**.
-   Authorize when asked – this grants the new Drive permission and creates the
-   folder. Skipping it means entries still save but photos silently don't.
-2. **Deploy → Manage deployments → ✏️ edit → New version → Deploy.**
+Run **`testDrive`** once per Sheet and authorize – this grants the Drive
+permission and creates the folder. Skipping it means entries still save but
+photos silently don't.
 
 The `Ledger` sheet gains two columns (`Poznámka`, `Účtenka`) automatically on
 the first entry saved after the update. Existing rows are preserved.
-
-## Testing before the family sees it
-
-Work on a `feat/...` branch. GitHub Pages only serves `main`, so nothing on a
-branch reaches anyone's phone. Test locally against a **separate** Sheet —
-branching separates code, but the backend has no branches, so without this you'd
-be writing into the real family ledger.
-
-### Once per test environment
-
-1. **Copy the Sheet** – open the production sheet → **File → Make a copy**
-   ("Money Splitter TEST"). Use a copy rather than an empty sheet: schema
-   changes then run against real data, at zero risk to the original.
-2. **Extensions → Apps Script** in the copy, paste all of `google-apps-script.gs`.
-3. **⚙️ Project Settings → Script properties** – add `TOKEN` (any test password)
-   and `GEMINI_API_KEY`. Copies do **not** inherit script properties; without
-   these the script refuses every request.
-4. Change `var PHOTO_FOLDER` to `Komu koľko – účtenky TEST`, or test photos land
-   in the production receipts folder. This edit lives only in the test copy –
-   never commit it. Re-apply it each time you paste an updated script.
-5. Run **`testDrive`** (function dropdown → Run) and authorize
-   (*Advanced → Go to … (unsafe)* is expected for your own script).
-6. **Deploy → New deployment** → gear → **Web app**, Execute as **Me**, access
-   **Anyone** → Deploy. The dialog shows the **Web app URL ending in `/exec`** –
-   that's what the app needs. Lost it? **Deploy → Manage deployments**.
-
-Do steps 4–5 *before* step 6: a deployment pins the code as it was at that
-moment, so editing afterwards means Manage deployments → edit → New version.
-`testDrive` is the exception – run from the editor it always uses current code,
-so the folder appearing in Drive does not prove the deployed URL will use it.
-
-### Each test session
-
-```bash
-cd pwa && python -m http.server 8000 --bind 127.0.0.1
-```
-
-Open <http://localhost:8000/>, F12 → device toolbar (Ctrl+Shift+M) for phone
-layout. In **⚙️ Nastavenia** paste the test `/exec` URL and test password, then
-**Uložiť a otestovať pripojenie**.
-
-Never edit `DEFAULT_SYNC_URL` for this. The URL is stored per browser origin, so
-`localhost` keeps pointing at test while the deployed app keeps pointing at
-production — there is nothing to remember to revert before merging.
-
-What localhost cannot cover: real camera capture (desktop opens a file picker),
-iOS Safari, and installed-PWA behaviour. Worth one pass on a real phone after
-merging, before telling anyone the feature exists.
-
-## Making changes later
-
-- **App (UI, logic):** edit `pwa/index.html` in VS Code → `git push` (or drag-and-drop onto the repo on github.com). Pages redeploys in ~1 min; phones load the new version next time the app is opened online. No reinstall needed.
-- **Backend:** edit code at script.google.com → Manage deployments → edit → New version. URL stays the same.
-- **Password change:** edit the `TOKEN` script property (Project Settings → Script Properties, no redeploy needed), then enter the new password on each phone (Settings tab or the prompt).
 
 ## How settings sync works
 
 - Families, meal prices, and currency now live in the Sheet's **Settings** tab and sync to all devices.
 - Newest change wins (timestamped); syncs on app open, when opening Zostatky, and when tapping the badge.
-- The password itself never syncs – it stays on each device.
+- The password and the backend URL never sync – the password stays on each
+  device, the URL comes from the environment.
 
 ## Notes
 
 - The page is public but useless without the password; `noindex` keeps it out of search engines.
-- Don't commit `Link na synchronizáciu.txt` or the password anywhere public other than inside `index.html`'s sync URL (the URL alone grants nothing without the password).
+- Don't commit `Link na synchronizáciu.txt` or the password anywhere public. The
+  `/exec` URLs and script IDs in the repo grant nothing without the password.

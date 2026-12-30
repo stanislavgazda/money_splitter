@@ -1,0 +1,13 @@
+{
+  "name": "money_splitter",
+  "private": true,
+  "description": "Komu koľko – family meal cost splitter (PWA + Google Sheets backend)",
+  "scripts": {
+    "dev": "python3 -m http.server 8010 --bind 127.0.0.1 --directory pwa",
+    "deploy:test": "scripts/deploy-backend.sh test",
+    "release": "scripts/deploy-backend.sh prod"
+  },
+  "devDependencies": {
+    "@google/clasp": "3.4.1"
+  }
+}
