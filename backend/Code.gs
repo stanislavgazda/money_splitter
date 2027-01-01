@@ -15,7 +15,7 @@
  */
 
 // Must equal APP_VERSION in pwa/index.html; the deploy script refuses to deploy otherwise.
-var SERVER_VERSION = '2.1.0';
+var SERVER_VERSION = '2.2.0';
 
 function getToken_() {
   return PropertiesService.getScriptProperties().getProperty('TOKEN');
@@ -227,7 +227,7 @@ function doPost(e) {
         details = 'settlement';
       }
       sh.appendRow([en.id, en.kind, en.date || '', from, to, total, details,
-                    en.note || '', '', JSON.stringify(en)]);
+                    noteCell_(en.note), '', JSON.stringify(en)]);
 
       if (en.photoUrl) {
         var pc = colIndex_(sh, 'Účtenka');
@@ -236,6 +236,11 @@ function doPost(e) {
             .setFormula('=HYPERLINK("' + en.photoUrl + '","📷 účtenka")');
         }
       }
+      return json_({ ok: true });
+    }
+
+    if (body.action === 'setNote' && body.id) {
+      setNote_(sh, body.id, String(body.note || '').trim());
       return json_({ ok: true });
     }
 
@@ -295,6 +300,27 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* A note as the Poznámka cell should store it: 'obed' -> "'obed"; no note -> ''.
+   Why the apostrophe: it makes Sheets keep the text as text, so a note like "=1+1" is never run as a formula; it is not shown in the cell. */
+function noteCell_(note) {
+  return note ? "'" + note : '';
+}
+
+/* Changes the note of a saved entry in both places it lives: the Poznámka column and the JSON the app reads.
+   Example: ('mtx8', 'nedeľný obed') -> both say so; ('mtx8', '') -> the note is removed; an id that is gone (deleted from another phone) -> nothing happens, and the phone's queue moves on.
+   Why: people often remember the note after saving, and had to delete the entry and type it again. */
+function setNote_(sh, id, note) {
+  migrateColumns_(sh);
+  var row = rowOfId_(sh, id);
+  if (row < 0) return;
+  var jsonCell = sh.getRange(row, colIndex_(sh, 'JSON') + 1);
+  var entry = JSON.parse(jsonCell.getValue());
+  if (note) entry.note = note;
+  else delete entry.note;
+  jsonCell.setValue(JSON.stringify(entry));
+  sh.getRange(row, colIndex_(sh, 'Poznámka') + 1).setValue(noteCell_(note));
 }
 
 /* ---------- receipt photos in Drive ----------

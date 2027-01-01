@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#a9dcd0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#123f34" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,186 +18,308 @@
   :root{
     /* green plays three separate roles; they diverge in dark mode, so they are
        separate tokens: a fill, its pressed state, and a readable text colour */
-    --green:#2e7d5b; --green-press:#206045; --green-ink:#206045; --green-soft:#eaf3ee;
-    --bg:#f5f7f6; --card:#ffffff; --field:#ffffff;
-    --text:#16211c; --muted:#65736a; --line:#e3e9e5;
-    --red:#c0442f; --red-soft:#fbeae7; --amber:#b07908; --amber-soft:#fdecc8;
-    --pop-bg:#16211c; --pop-fg:#ffffff; --focus:rgba(46,125,91,.13); --on-green:#ffffff;
-    /* One type scale for the whole app. Inputs stay at 16px on purpose: iOS
+    --green:#1f6b52; --green-press:#175240; --green-ink:#14503d; --on-green:#ffffff;
+    /* the colours behind the glass, kept strong because the white glass over them takes more than half of the colour away */
+    --bg:#d7ece2; --glow-1:#a4dbcf; --glow-2:#e0edc0; --glow-3:#8bd2ae; --glow-4:#addbce;
+    /* glass = cards, header and tab bar; bar = the save bar, solid because it covers form rows; tray = the dialog */
+    --glass:rgba(255,255,255,.5); --glass-line:rgba(255,255,255,.85); --bar:#f8fbfa; --tray:#ffffff;
+    /* what glass becomes when the browser cannot blur or the user asked for less transparency */
+    --glass-solid:#f1f7f4;
+    --control:rgba(255,255,255,.72); --control-line:rgba(18,36,30,.12); --field-line:rgba(18,36,30,.34);
+    --track:rgba(18,36,30,.09); --segment:#ffffff;
+    --text:#12241e; --muted:#40534b; --line:rgba(18,36,30,.12);
+    --red:#9c2f1c; --red-soft:#f8e1dc; --amber:#6f4a00; --amber-soft:#fdecc8;
+    --pop-bg:#12241e; --pop-fg:#ffffff; --scrim:rgba(15,25,35,.38);
+    /* One type scale for the whole app; only the title, výrok, tray and +/− set their own size. Inputs stay at 16px on purpose: iOS
        Safari zooms the page when focusing anything smaller. */
-    --fs-xs:.75rem;     /* 12 – tab bar, badge */
-    --fs-sm:.8125rem;   /* 13 – sub-labels, hints, popups */
-    --fs-md:.875rem;    /* 14 – secondary body, chips, history */
-    --fs-base:.9375rem; /* 15 – body */
-    --fs-input:1rem;    /* 16 – form fields only */
-    --fs-lg:1.0625rem;  /* 17 – primary action, page title */
-    --fs-xl:1.75rem;    /* 28 – the running total */
-    --r-sm:10px; --r-md:14px; --r-full:999px;
+    --fs-xs:.75rem;     /* 12 – tab bar */
+    --fs-sm:.8125rem;   /* 13 – sub-labels, hints, badge */
+    --fs-md:.875rem;    /* 14 – chips, secondary body */
+    --fs-base:.9375rem; /* 15 – body, card titles */
+    --fs-input:1rem;    /* 16 – form fields, family names */
+    --fs-lg:1.125rem;   /* 18 – primary action */
+    --fs-xl:1.4375rem;  /* 23 – debts, the running total */
+    --r-field:14px; --r-card:24px; --r-full:999px;
+    /* the floating bars; their sizes also decide how much room the page keeps free */
+    --header-top:calc(12px + env(safe-area-inset-top)); --header-height:54px;
+    --nav-bottom:max(12px, env(safe-area-inset-bottom)); --nav-height:66px;
+    --savebar-bottom:calc(var(--nav-bottom) + var(--nav-height) + 8px); --savebar-height:66px;
   }
   /* Follows the phone's own setting, so nobody gets a surprise. Only the colour
-     tokens are redefined – every rule above is written against them. */
+     tokens are redefined – every rule below is written against them. */
   @media (prefers-color-scheme: dark){
     :root{
-      --green:#5fbb8e; --green-press:#4da87c; --green-ink:#6fc79c; --green-soft:#1b2b23;
-      --bg:#0f1411; --card:#161c19; --field:#1b221e;
-      --text:#e6ebe8; --muted:#93a39b; --line:#27302b;
-      --red:#e8705c; --red-soft:#2e1d19; --amber:#d9a441; --amber-soft:#2d2415;
-      --pop-bg:#e6ebe8; --pop-fg:#0f1411; --focus:rgba(95,187,142,.25); --on-green:#0d1512;
+      --green:#7ccba8; --green-press:#65b793; --green-ink:#93d8ba; --on-green:#0b1a14;
+      --bg:#10231c; --glow-1:#12463a; --glow-2:#2b3a1a; --glow-3:#0f5239; --glow-4:#123a39;
+      --glass:rgba(44,64,56,.55); --glass-line:rgba(255,255,255,.1); --bar:#22322c; --tray:#1b2823;
+      --glass-solid:#1b2823;
+      --control:rgba(255,255,255,.09); --control-line:rgba(255,255,255,.13); --field-line:rgba(255,255,255,.34);
+      --track:rgba(0,0,0,.28); --segment:#3a5148;
+      --text:#e8f0ec; --muted:#bccdc5; --line:rgba(255,255,255,.11);
+      --red:#f7b0a2; --red-soft:#46241d; --amber:#ecc377; --amber-soft:#3d2f14;
+      --pop-bg:#e8f0ec; --pop-fg:#12241e; --scrim:rgba(0,0,0,.6);
     }
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0; padding:0;}
+  /* scroll-padding keeps a focused field clear of the floating header and bars */
+  html{
+    margin:0; padding:0; background:var(--bg);
+    scroll-padding:calc(var(--header-top) + var(--header-height) + 12px) 0 calc(var(--savebar-bottom) + var(--savebar-height) + 12px);
+  }
   body{
+    margin:0; color:var(--text); font-size:var(--fs-base);
     font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    background:var(--bg); color:var(--text); font-size:var(--fs-base);
-    line-height:1.45; -webkit-font-smoothing:antialiased;
-    padding-bottom:76px;
+    line-height:1.4; -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+    padding-bottom:calc(var(--nav-bottom) + var(--nav-height) + 12px);
   }
-  /* money should line up in columns wherever it is shown */
-  .amt,.big,.val,.owe,.hist,.result,.summary{font-variant-numeric:tabular-nums;}
-  /* neutral chrome, green reserved for actions and active state */
+  /* The soft colour behind the glass. Plain gradients on one fixed layer: they look the same as blurred shapes, and an old phone does not have to blur anything while scrolling. */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1;
+    background:
+      radial-gradient(290px 270px at 18% 10%, var(--glow-1) 35%, transparent),
+      radial-gradient(270px 290px at 92% 33%, var(--glow-2) 40%, transparent),
+      radial-gradient(290px 290px at 18% 60%, var(--glow-3) 35%, transparent),
+      radial-gradient(290px 270px at 88% 88%, var(--glow-4) 35%, transparent);
+  }
+  button,input,textarea{font-family:inherit; color:inherit;}
+  button{cursor:pointer;}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--green); outline-offset:2px;}
+
+  /* ---------- floating bars ---------- */
+  header,nav,.savebar{border:1px solid var(--glass-line); border-radius:var(--r-full); z-index:10; display:flex; align-items:center;}
+  nav,.savebar{position:fixed; left:12px; right:12px; max-width:536px; margin:0 auto;}
+  /* the only blurred surfaces: blur is redone on every scrolled frame, which costs old phones the most */
+  header,nav{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(26px); backdrop-filter:blur(26px);
+  }
   header{
-    background:var(--card); color:var(--text); padding:13px 16px;
-    border-bottom:1px solid var(--line);
-    display:flex; justify-content:space-between; align-items:center;
-    position:sticky; top:0; z-index:10;
+    position:sticky; top:var(--header-top);
+    width:calc(100% - 24px); max-width:536px; height:var(--header-height); margin:12px auto 0;
+    padding:0 5px 0 16px; gap:8px;
   }
-  header h1{font-size:var(--fs-lg); margin:0; font-weight:650; letter-spacing:-.015em;}
-  #badge{
-    font-size:var(--fs-xs); padding:5px 11px; border-radius:var(--r-full); cursor:pointer;
-    background:var(--bg); color:var(--muted); border:1px solid var(--line);
-    display:inline-flex; align-items:center; gap:5px; font-family:inherit;
-    transition:background-color .15s ease, color .15s ease;
+  header h1{
+    margin:0; font-size:1.0625rem; font-weight:650; letter-spacing:-.015em;
+    min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   #env-test{
-    font-size:var(--fs-xs); font-weight:700; letter-spacing:.04em; vertical-align:middle;
-    padding:2px 8px; margin-left:6px; border-radius:var(--r-full);
+    font-size:var(--fs-xs); font-weight:700; padding:3px 8px; border-radius:var(--r-full); flex:none;
     background:var(--red-soft); color:var(--red);
   }
-  #badge.ok{background:var(--green-soft); color:var(--green-ink);}
+  #badge{
+    height:42px; margin-left:auto; padding:0 11px; border:0; border-radius:var(--r-full); flex:none;
+    background:var(--control); color:var(--muted); font-size:var(--fs-sm); font-weight:600;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  #badge.ok{color:var(--green-ink);}
   #badge.off{background:var(--amber-soft); color:var(--amber);}
-  main{padding:14px; max-width:560px; margin:0 auto;}
+  nav{bottom:var(--nav-bottom); height:var(--nav-height); padding:5px;}
+  nav button{
+    flex:1; height:100%; border:0; border-radius:var(--r-full); background:none; padding:0; color:var(--muted);
+    font-size:var(--fs-xs); font-weight:500; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:3px;
+  }
+  nav button.on{background:var(--control); color:var(--green-ink); font-weight:650;}
+  nav button .i{width:22px; height:22px;}
+  .savebar{
+    bottom:var(--savebar-bottom); height:var(--savebar-height); padding:0 7px 0 22px;
+    background:var(--bar); justify-content:space-between; gap:14px;
+  }
+  .savebar .label{display:block; font-size:var(--fs-sm); color:var(--muted); line-height:1.2;}
+  .savebar .total{display:block; font-size:var(--fs-xl); font-weight:700; letter-spacing:-.02em; line-height:1.15; white-space:nowrap;}
+  .savebar .btn{flex:0 1 190px;}
+  #tab-meal{padding-bottom:calc(var(--savebar-height) + 8px);}
+
+  /* ---------- cards ---------- */
+  main{padding:10px 12px 0; max-width:560px; margin:0 auto;}
   .card{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--r-md);
-    padding:16px; margin-bottom:12px;
+    background:var(--glass); border:1px solid var(--glass-line); border-radius:var(--r-card);
+    padding:15px 16px; margin-bottom:10px;
   }
-  .card h2{
-    font-size:var(--fs-md); margin:0 0 12px; color:var(--muted); font-weight:600;
-    letter-spacing:0;
-  }
-  label{font-size:var(--fs-sm); color:var(--muted); display:block; margin-bottom:5px;}
-  input,select{
-    font-size:var(--fs-input); padding:11px 12px; border:1px solid var(--line);
-    border-radius:var(--r-sm); width:100%; background:var(--field); color:var(--text);
-    font-family:inherit; transition:border-color .15s ease, box-shadow .15s ease;
-  }
-  /* the field itself must stay 16px, but its placeholder is a hint, not content */
-  input::placeholder,textarea::placeholder{font-size:var(--fs-md); color:var(--muted); opacity:.75;}
-  input:focus,select:focus{
-    outline:none; border-color:var(--green); box-shadow:0 0 0 3px var(--focus);
-  }
-  .row{display:flex; gap:10px;}
-  .row>*{flex:1;}
-  .chips{display:flex; flex-wrap:wrap; gap:8px;}
-  .chip{
-    border:1px solid var(--line); background:var(--field); border-radius:var(--r-full);
-    padding:9px 14px; font-size:var(--fs-md); cursor:pointer; color:var(--text);
-    font-family:inherit; transition:background-color .15s ease, border-color .15s ease, color .15s ease;
-  }
-  .chip.on{background:var(--green); border-color:var(--green); color:var(--on-green);}
-  .chip .p{opacity:.7; font-size:var(--fs-sm);}
-  .chip.sm{padding:5px 11px; font-size:var(--fs-sm);}
-  .scanitem{padding:8px 0; border-bottom:1px solid var(--line);}
-  .scanitem:last-child{border-bottom:none;}
-  .si-top{display:flex; justify-content:space-between; gap:8px; align-items:center;}
-  .scanitem .chips{margin-top:6px;}
-  .stepper{display:flex; align-items:center; gap:8px;}
-  .stepper button{
-    width:40px; height:40px; border-radius:var(--r-sm); border:1px solid var(--line);
-    background:var(--field); font-size:1.15rem; cursor:pointer; color:var(--green-ink); flex:none;
-    font-family:inherit; transition:background-color .15s ease, border-color .15s ease;
-  }
-  .stepper button:active{background:var(--green-soft); border-color:var(--green);}
-  .stepper .val{min-width:46px; text-align:center; font-weight:600; font-size:var(--fs-base);}
-  .famrow{display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--line);}
-  .famrow:last-child{border-bottom:none;}
-  .btn{
-    display:block; width:100%; padding:14px; border:none; border-radius:var(--r-sm);
-    background:var(--green); color:var(--on-green); font-size:var(--fs-lg); font-weight:600; cursor:pointer;
-    font-family:inherit; letter-spacing:-.01em; transition:background-color .15s ease;
-  }
-  .btn:active{background:var(--green-press);}
-  .btn.small{width:auto; padding:9px 14px; font-size:var(--fs-md); display:inline-flex; align-items:center; gap:6px;}
-  .btn.ghost{background:var(--green-soft); color:var(--green-ink);}
-  .btn.danger{background:var(--red-soft); color:var(--red);}
-  .summary{font-size:var(--fs-base);}
-  .summary .big{font-size:var(--fs-xl); font-weight:650; color:var(--text); letter-spacing:-.02em; line-height:1.2;}
-  .owe{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); gap:8px;}
-  .owe:last-child{border-bottom:none;}
-  .owe .amt{font-weight:700; color:var(--green-ink); white-space:nowrap;}
-  .hist{font-size:var(--fs-md); padding:10px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:8px; align-items:center;}
-  .hist:last-child{border-bottom:none;}
-  .hist .sub{color:var(--muted); font-size:var(--fs-sm);}
-  .x{border:none; background:none; color:var(--red); font-size:var(--fs-lg); cursor:pointer; padding:4px 8px; flex:none;
-     display:inline-flex; align-items:center;}
+  .card h2{margin:0 0 10px; font-size:var(--fs-base); font-weight:650; color:var(--muted);}
+  .card h2.quote-title{font-size:var(--fs-md); font-weight:600; margin-bottom:6px;}
+  .hint{font-size:var(--fs-sm); font-weight:400; color:var(--muted);}
   .muted{color:var(--muted); font-size:var(--fs-md);}
   /* výrok dňa – the one place in the app where text, not a number, is the point */
-  .quotebox{
-    background:var(--green-soft); color:var(--text); border-radius:var(--r-sm);
-    padding:14px 16px; font-size:var(--fs-lg); font-style:italic; line-height:1.45;
-    letter-spacing:-.01em;
+  .quote{margin:0; font-size:1.3125rem; font-weight:600; line-height:1.28; letter-spacing:-.01em; text-wrap:balance;}
+
+  /* ---------- fields ---------- */
+  label{font-size:var(--fs-sm); color:var(--muted); display:block; margin-bottom:5px;}
+  input,textarea{
+    width:100%; padding:11px 13px; border:1px solid var(--field-line); border-radius:var(--r-field);
+    background:var(--control); font-size:var(--fs-input);
   }
+  textarea{display:block; min-height:72px;}
+  /* the field itself must stay 16px, but its placeholder is a hint, not content */
+  input::placeholder,textarea::placeholder{font-size:var(--fs-md); color:var(--muted); opacity:1;}
+  input:focus,textarea:focus{outline:3px solid var(--green); outline-offset:-1px; border-color:transparent;}
   .listrow{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
-  .listrow input{flex:1;}
-  .listrow input.price{max-width:90px;}
-  nav{
-    position:fixed; bottom:0; left:0; right:0; display:flex; z-index:10;
-    background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom);
+  .listrow input{flex:1; min-width:0;}
+  .listrow input.price{flex:0 0 84px;}
+  /* The date shows as words ("Dnes, 30. 12."); the real date field lies invisibly on top, so a tap opens the phone's own calendar. */
+  .datepill{
+    position:relative; display:inline-flex; align-items:center; height:40px; margin:-9px 0; padding:0 14px;
+    border:1px solid var(--control-line); border-radius:var(--r-full); background:var(--control);
+    color:var(--text); font-size:var(--fs-md); font-weight:600; white-space:nowrap;
   }
-  nav button{
-    flex:1; border:none; background:none; padding:10px 0 8px; font-size:var(--fs-xs);
-    color:var(--muted); cursor:pointer; font-family:inherit;
-    transition:color .15s ease;
+  .datepill input{position:absolute; inset:0; height:100%; padding:0; opacity:0; cursor:pointer;}
+  .datepill input::-webkit-calendar-picker-indicator{position:absolute; inset:0; width:100%; height:100%; cursor:pointer;}
+  .datepill:focus-within{outline:3px solid var(--green); outline-offset:2px;}
+
+  /* ---------- buttons ---------- */
+  /* .btn is only the shape; every button also has exactly one kind, which owns all its colours */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    min-height:44px; padding:0 18px; border:1px solid transparent; border-radius:var(--r-full);
+    font-size:var(--fs-base); font-weight:650;
   }
-  nav button.on{color:var(--green-ink); font-weight:600;}
-  nav button .ico{display:block; margin-bottom:3px;}
-  nav button .ico .i{width:21px; height:21px;}
-  textarea{width:100%; min-height:90px; border:1px solid var(--line); border-radius:var(--r-sm); padding:11px 12px; font-size:var(--fs-md); font-family:inherit;}
-  .result{background:var(--green-soft); border-radius:var(--r-sm); padding:13px; margin-top:12px; font-size:var(--fs-md);}
-  .result div{padding:3px 0;}
-  .spacer{height:10px;}
+  .btn.big{min-height:50px; font-size:var(--fs-lg);}
+  .btn.primary{background:var(--green); color:var(--on-green);}
+  .btn.primary:active{background:var(--green-press);}
+  .btn.ghost{background:var(--control); color:var(--green-ink); border-color:var(--control-line);}
+  .btn.ghost:active{background:var(--track);}
+  .btn.danger{background:var(--control); color:var(--red); border-color:var(--control-line);}
+  .btn.danger:active{background:var(--track);}
+  /* on the green confirmation: takes the text colour of whatever it lies on */
+  .btn.outline{background:none; color:inherit; border-color:currentColor;}
+  .btn.outline:active{opacity:.7;}
+  .btn.destroy{background:var(--red); color:var(--tray);}
+  .btn.destroy:active{opacity:.85;}
+  .btnrow{display:flex; flex-wrap:wrap; gap:8px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    min-height:44px; padding:4px 13px; border:1px solid var(--control-line); border-radius:22px;
+    background:var(--control); font-size:var(--fs-md); font-weight:550;
+  }
+  .chip.on{background:var(--green); border-color:var(--green); color:var(--on-green);}
+  .chip .p{font-weight:400; white-space:nowrap;}
+  .chip.add{border:1px dashed var(--muted); background:none; color:var(--green-ink); font-weight:600;}
+  .chip.sm{min-height:40px; font-size:var(--fs-sm);}
+  .payers{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:16px;}
+  .payers .chip{font-weight:600; overflow-wrap:anywhere;}
+  .card.segments{padding:6px; border-radius:32px;}
+  .segments div{display:flex; padding:3px; border-radius:25px; background:var(--track);}
+  .segments button{
+    flex:1 1 auto; min-height:44px; padding:0 8px; border:0; border-radius:22px; background:none;
+    font-size:var(--fs-md); font-weight:500; line-height:1.15;
+  }
+  .segments button.on{background:var(--segment); font-weight:650; box-shadow:0 1px 3px rgba(20,40,60,.16);}
+  /* icon-only delete button, 44px so a thumb cannot miss it */
+  .x{
+    width:44px; height:44px; margin-right:-12px; padding:0; border:0; border-radius:50%; background:none; flex:none;
+    color:var(--muted); font-size:var(--fs-lg); display:inline-flex; align-items:center; justify-content:center;
+  }
+
+  /* ---------- rows ---------- */
+  .famrow{display:flex; align-items:center; gap:12px; min-height:52px;}
+  .famrow .who{flex:1; min-width:0; font-size:var(--fs-input); font-weight:550; line-height:1.25; overflow-wrap:anywhere;}
+  /* the share stands beside the name; on a narrow phone it wraps under it */
+  .famrow .who:has(.share){display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; column-gap:8px;}
+  .stepper{display:flex; align-items:center; border-radius:var(--r-full); background:var(--control); flex:none;}
+  .stepper button{width:44px; height:44px; border:0; border-radius:50%; background:none; color:var(--green-ink); font-size:1.3125rem; line-height:1;}
+  .stepper button:active{background:var(--track);}
+  .stepper .val{min-width:32px; text-align:center; font-weight:700; font-size:var(--fs-input); white-space:nowrap;}
+  .summary div{padding:2px 0;}
+  .debt,.hist,.scanitem{border-top:1px solid var(--line); padding:10px 0;}
+  .debt:last-child,.hist:last-child,.scanitem:last-child{padding-bottom:0;}
+  .debt{display:flex; align-items:center; gap:10px;}
+  .debt .who,.hist .what{flex:1; min-width:0; overflow-wrap:anywhere;}
+  .debt .who{font-size:var(--fs-md); color:var(--muted);}
+  .debt .amt{display:block; font-size:var(--fs-xl); font-weight:700; letter-spacing:-.02em; line-height:1.2; color:var(--text);}
+  .hist{display:flex; align-items:flex-start; gap:8px;}
+  .hist b{display:block; font-weight:600;}
+  .hist .amt{font-size:var(--fs-input); font-weight:650; white-space:nowrap;}
+  .hist .side{display:flex; flex-direction:column; align-items:flex-end; flex:none;}
+  .hist .actions{display:flex; margin-bottom:-8px;}
+  .hist .sub{color:var(--muted); font-size:var(--fs-sm);}
+  .hist .note{color:var(--text);}
+  .hist a.sub{color:var(--green-ink); font-weight:600; display:inline-flex; align-items:center; gap:5px; min-height:44px; margin-bottom:-10px;}
+  .si-top{display:flex; align-items:center; gap:8px;}
+  .si-top .what{flex:1; min-width:0; font-weight:550; overflow-wrap:anywhere;}
+  .si-top .chip{font-weight:650; white-space:nowrap;}
+  .scanitem .chips{margin-top:4px;}
+  /* A saved entry is confirmed at the top of the emptied form, where the page scrolls back to. */
+  .result{background:var(--green); color:var(--on-green); border-radius:var(--r-card); padding:14px 18px; margin-bottom:10px;}
+  .result div{padding-top:3px;}
+  .result .btn{margin-top:10px;}
+  .spacer{height:12px;}
+  .card.fold{padding:5px 16px;}
+  .foldrow{
+    width:100%; min-height:44px; padding:0; border:0; background:none; display:flex; justify-content:space-between;
+    align-items:center; font-size:var(--fs-base); font-weight:650; color:var(--muted);
+  }
+  .foldrow span{color:var(--green-ink);}
   .photorow{display:flex; gap:12px; align-items:center;}
-  .thumb{width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--line); flex:none;}
-  .hist .note{color:var(--text); font-style:italic;}
-  .hist a.sub{color:var(--green-ink); text-decoration:none; display:inline-block; margin-top:2px;}
+  .photorow .btn{margin-top:6px;}
+  .thumb{width:80px; height:80px; object-fit:cover; border-radius:var(--r-field); flex:none;}
+
   /* The (i) popup spans its row (heading or button row) rather than hanging off
      the icon, so it can never run past the card – and therefore never off screen. */
-  .card h2.ttl, .inforow{display:flex; justify-content:space-between; align-items:center; gap:8px; position:relative;}
-  .inforow{margin-top:6px;}
-  .btnrow{display:flex; flex-wrap:wrap; gap:8px;}
-  .info{display:inline-block; text-transform:none;}
+  .card h2.ttl,.inforow{display:flex; justify-content:space-between; align-items:center; gap:8px; position:relative;}
   .info-ico{
-    width:18px; height:18px; border-radius:50%; border:1.5px solid var(--muted); background:var(--field);
-    color:var(--muted); font:italic 700 .72rem/1 Georgia,serif; letter-spacing:0;
-    cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center;
-    vertical-align:middle; flex:none;
+    position:relative; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--muted); background:none;
+    color:var(--muted); font:italic 700 .8rem/1 Georgia,serif; padding:0; flex:none;
+    display:inline-flex; align-items:center; justify-content:center;
   }
+  /* 22px icon, 44px target */
+  .info-ico::after{content:""; position:absolute; inset:-12px;}
   .info-pop{
-    display:none; position:absolute; top:100%; left:0; right:0; z-index:20; margin-top:6px;
-    background:var(--pop-bg); color:var(--pop-fg); font-size:var(--fs-sm); font-weight:400; text-transform:none;
-    letter-spacing:normal; line-height:1.45; border-radius:var(--r-sm); padding:11px 13px;
-    box-shadow:0 6px 20px rgba(0,0,0,.16);
+    display:none; position:absolute; top:100%; left:0; right:0; z-index:5; margin-top:6px;
+    background:var(--pop-bg); color:var(--pop-fg); font-size:var(--fs-sm); font-weight:400;
+    border-radius:var(--r-field); padding:11px 14px; box-shadow:0 6px 20px rgba(0,0,0,.2);
   }
+  /* for a row at the end of the page, where the save bar would cover it */
+  .info-pop.up{top:auto; bottom:100%; margin:0 0 6px;}
   .info-pop.show{display:block;}
+
+  /* ---------- tray: every question and message of the app ---------- */
+  .tray{
+    position:fixed; inset:auto 0 0; width:100%; max-width:560px; overflow-y:auto;
+    /* --keyboard is set by the script while the on-screen keyboard is open; the tray sits on top of it and scrolls inside what is left */
+    margin:0 auto var(--keyboard,0px); max-height:calc(100vh - var(--keyboard,0px) - 24px);
+    padding:22px 18px calc(18px + env(safe-area-inset-bottom)); border:0; border-radius:24px 24px 0 0;
+    background:var(--tray); color:var(--text);
+  }
+  .tray::backdrop{background:var(--scrim);}
+  .tray[open]{animation:tray-in .2s ease-out;}
+  @keyframes tray-in{from{transform:translateY(40px); opacity:0;}}
+  .tray h2{margin:0; font-size:1.25rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere;}
+  .tray p{margin:8px 0 0; color:var(--muted);}
+  .tray label{margin:16px 0 6px; font-size:var(--fs-md);}
+  .tray input{height:54px; font-size:var(--fs-lg);}
+  .tray input.money{font-size:1.5rem; font-weight:700;}
+  .tray .error{color:var(--red); font-weight:600;}
+  .tray .buttons{display:flex; gap:10px; margin-top:18px;}
+  .tray .btn.ok{flex:1;}
+
   /* inline icon set – monochrome, inherits the surrounding text colour */
   .i{width:1.05em; height:1.05em; flex:none; vertical-align:-.16em;}
   .spin{animation:spin 1s linear infinite; transform-origin:50% 50%;}
   @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* narrow phones (320px): smaller text, so the title and the sync state both fit */
+  @media (max-width:359px){
+    .segments button{font-size:var(--fs-sm); padding:0 5px;}
+    header{padding-left:14px; gap:6px;}
+    header h1{font-size:.9375rem;}
+    #badge{padding:0 8px; font-size:var(--fs-xs);}
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    :root{--glass:var(--glass-solid);}
+  }
+  @media (prefers-reduced-transparency: reduce){
+    :root{--glass:var(--glass-solid);}
+    header,nav{-webkit-backdrop-filter:none; backdrop-filter:none;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .spin,.tray[open]{animation:none;}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Kto, komu, koľko... <span id="env-test" hidden>TEST</span></h1>
+  <h1>Kto, komu, koľko...</h1>
+  <span id="env-test" hidden>TEST</span>
   <button id="badge" onclick="syncNow()">…</button>
 </header>
 <main>
@@ -205,10 +327,11 @@
   <div id="tab-balances" style="display:none"></div>
   <div id="tab-settings" style="display:none"></div>
 </main>
-<nav>
-  <button data-tab="meal" class="on"><span class="ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>Nová položka</button>
-  <button data-tab="balances"><span class="ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span>Zostatky</button>
-  <button data-tab="settings"><span class="ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span>Nastavenia</button>
+<dialog class="tray" id="tray" aria-labelledby="tray-title"></dialog>
+<nav aria-label="Hlavná navigácia">
+  <button data-tab="meal" class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nová položka</button>
+  <button data-tab="balances"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>Zostatky</button>
+  <button data-tab="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Nastavenia</button>
 </nav>
 <script>
 "use strict";
@@ -220,7 +343,7 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
 
 /* ---------- environment ---------- */
 // Must equal SERVER_VERSION in backend/Code.gs; the deploy script refuses to deploy otherwise.
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 // scripts/deploy-backend.sh reads the deployment ids from these two lines.
 const PROD_SYNC_URL = "https://script.google.com/macros/s/AKfycbz0AfCGqU27goiraoFc0Q-Ea8N7mh0821J3jyKhUSZnXpjxqGUw9xtUGVKwfTVweKLY/exec";
 const TEST_SYNC_URL = "https://script.google.com/macros/s/AKfycbxRGbsPF_tsJbuYQGdmuJ05Jw4AjT0TwURWfrLd7miLlYyoxdl5yVI9OSKHUIQI0EEf/exec";
@@ -281,7 +404,6 @@ const ICONS = {
   checkCircle:'<path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="m9 11 3 3L22 4"/>',
   x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   alert:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
-  banknote:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/>',
   spinner:'<path d="M12 3a9 9 0 1 0 9 9" />'
 };
 function ico(name, cls){
@@ -292,9 +414,91 @@ function ico(name, cls){
 const $  = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const round2 = n => Math.round(n*100)/100;
-const fmt = n => S.currency + round2(n).toFixed(2);
+// Slovak decimal comma: 2.5 -> "2,5"; "24.60" -> "24,60". Why: the app shows numbers the way the family writes them; stored data keeps the dot.
+const comma = n => String(n).replace(".", ",");
+// Money for the screen: 24.6 -> "24,60 €" (with a non-breaking space). Why: the amount and its currency must never split over two lines.
+const fmt = n => comma(round2(n).toFixed(2)) + "\u00a0" + S.currency;
+// Typed money -> number: "24,60" and "24.60" -> 24.6; "abc" and "" -> NaN. Why: Slovak keyboards type a comma, which parseFloat alone would cut to 24.
+const parseMoney = s => parseFloat(s.replace(",", "."));
 const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+// "2026-12-30" -> "30. 12. 2026"; anything else (an old hand-typed cell) is shown as it is.
+const fmtDate = iso => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? `${+m[3]}. ${+m[2]}. ${m[1]}` : iso; };
+// Same, but "Dnes, 30. 12." for today. Why: nearly every entry is for today, and the word is quicker to check than a number.
+const dayLabel = iso => iso===today() ? "Dnes, "+fmtDate(iso).slice(0,-5) : fmtDate(iso);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+/* ---------- tray: questions and messages ----------
+   Replaces the browser's prompt/confirm/alert. <dialog> gives the rest for free:
+   focus stays inside, Esc and Android's Back close it, the page behind is inert. */
+/* Asks and resolves to the typed values, or null when cancelled:
+   tray({title:"Pridať rodinu", fields:[{label:"Názov"}], ok:"Pridať"}) -> ["Mutňanskí"] or null.
+   check(values) returns an error text, shown in the tray, or "" to accept. Field options: `money` = large digits and the number keyboard, `minus` = the full keyboard, because the iPhone's number one has no minus, `password` = no automatic capital letter.
+   Why the queue: a sync can fail and ask for the password while another tray is open; the second one waits for its turn instead of replacing the first. */
+let lastTray = Promise.resolve();
+function tray(options){
+  lastTray = lastTray.then(()=>openTray(options));
+  return lastTray;
+}
+/* Resolves once no tray is open and its answer has been stored, e.g. "Chlieb" is already in meal.items; at once when none is open.
+   Why the timer: closing a tray wakes everyone who waits for it, and the code that stores the answer must finish first; a timer runs only after all of it. */
+async function trayAnswered(){
+  await lastTray;
+  await new Promise(resolve=>setTimeout(resolve));
+}
+/* Draws one tray and waits until it closes, e.g. openTray({title:"Odstrániť tento záznam?", ok:"Odstrániť", destroy:true}) -> [] when confirmed, null when cancelled.
+   Only tray() calls it. Why separate: tray() decides when, this decides what. */
+function openTray({title, text="", fields=[], ok="OK", cancel=true, destroy=false, check=()=>""}){
+  return new Promise(resolve=>{
+    const box = $("#tray");
+    let answer = null;
+    box.innerHTML = `<form novalidate>
+      <h2 id="tray-title">${esc(title)}</h2>
+      ${text ? `<p>${esc(text)}</p>` : ""}
+      ${fields.map((f,i)=>`
+        <label for="tray-${i}">${esc(f.label)}</label>
+        <input id="tray-${i}" class="${f.money?"money":""}" ${f.money && !f.minus ? 'inputmode="decimal"' : ""} ${f.password ? 'autocapitalize="off"' : ""}
+          enterkeyhint="${i<fields.length-1 ? "next" : "done"}"
+          value="${esc(f.value||"")}" placeholder="${esc(f.placeholder||"")}" autocomplete="off">`).join("")}
+      <p class="error" role="alert"></p>
+      <div class="buttons">
+        ${cancel ? `<button type="button" class="btn big ghost">Zrušiť</button>` : ""}
+        <button type="submit" class="btn big ok ${destroy?"destroy":"primary"}">${esc(ok)}</button>
+      </div>
+    </form>`;
+    const inputs = [...box.querySelectorAll("input")];
+    box.querySelector("form").onsubmit = e=>{
+      e.preventDefault();
+      const values = inputs.map(input=>input.value.trim());
+      const error = check(values);
+      if(error){ box.querySelector(".error").textContent = error; return; }
+      answer = values;
+      box.close();
+    };
+    // Enter goes to the next field first; otherwise Enter after the amount would save before the note could be typed
+    inputs.slice(0,-1).forEach((input,i)=>{
+      input.onkeydown = e=>{ if(e.key==="Enter"){ e.preventDefault(); inputs[i+1].focus(); } };
+    });
+    if(cancel) box.querySelector(".ghost").onclick = ()=>box.close();
+    box.onclose = ()=>resolve(answer);
+    box.showModal();
+    if(inputs.length) inputs[0].select(); // a prefilled amount is replaced by just typing
+  });
+}
+/* A tray field for money: moneyField("Suma", 24.6) -> label "Suma (€)", prefilled "24,60"; without an amount it starts empty.
+   Why: every place that asks for money shows the currency and the comma the same way. */
+const moneyField = (label, amount) =>
+  ({label:label+" ("+S.currency+")", money:true, value: amount===undefined ? "" : comma(amount.toFixed(2))});
+/* A message with a single OK button: notice("Vyberte, kto platil / varil."). Why: stands in for alert(). */
+const notice = text => tray({title:text, cancel:false});
+/* Keeps the tray above the on-screen keyboard: keyboard 300px high -> --keyboard:300px, closed -> 0px.
+   Why: phones lay the keyboard over the page, so a tray at the bottom edge would hide its own buttons. */
+function liftTray(){
+  const view = window.visualViewport;
+  const covered = window.innerHeight - view.height*view.scale - view.offsetTop; // ×scale: a pinch-zoomed page is not a keyboard
+  $("#tray").style.setProperty("--keyboard", Math.max(0, covered)+"px");
+}
+visualViewport.addEventListener("resize", liftTray);
+visualViewport.addEventListener("scroll", liftTray); // the iPhone also slides the page after the keyboard opens
 
 /* ---------- skloňovanie mien rodín ----------
    Rodiny sa dajú v nastaveniach premenovať, takže tu nie je pevný zoznam mien –
@@ -373,12 +577,23 @@ async function apiPost(body){
   const r = await fetch(SYNC_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
   return r.json();
 }
-function askPass(msg){
-  const p = prompt(msg || "Zadajte rodinné heslo na synchronizáciu:");
-  if(!p) return false;
-  PASS = p.trim(); saveLS("ms_pass", PASS);
+/* Asks for the family password and stores it: true when one was given, false when cancelled.
+   Why async: the app's own tray cannot stop the script the way prompt() did, so the caller awaits it. */
+async function askPass(text){
+  const values = await tray({title:"Rodinné heslo", text, fields:[{label:"Heslo", password:true}], ok:"Pripojiť",
+    check:([pass])=> pass ? "" : "Zadajte heslo."});
+  if(!values) return false;
+  PASS = values[0]; saveLS("ms_pass", PASS);
   return true;
 }
+/* The entry with its note changed: withNote({id:"a1", total:5}, "obed") -> {id:"a1", total:5, note:"obed"}; an empty text removes the note.
+   Why: an entry without a note has no `note` at all, both here and in the Sheet. */
+function withNote(entry, note){
+  const {note:oldNote, ...rest} = entry;
+  return note ? {...rest, note} : rest;
+}
+/* The Sheet's entries plus everything this phone has not sent yet: a waiting "add" appears, a "delete" disappears, a "setNote" shows the new note.
+   Why: the list from the Sheet replaces the local one, and what the user has just done must not vanish from the screen. */
 function applyQueue(list){
   let out = list.slice();
   for(const q of queue){
@@ -389,6 +604,7 @@ function applyQueue(list){
       if(!out.some(e=>e.id===rest.id)) out.push(rest);
     }
     else if(q.action==="delete") out = out.filter(e=>e.id!==q.id);
+    else if(q.action==="setNote") out = out.map(e=> e.id===q.id ? withNote(e, q.note) : e);
   }
   return out;
 }
@@ -402,24 +618,48 @@ function applyQuoteQueue(list){
 }
 let passRetried = false;
 let syncing = false;
-/* syncNow fires from four places (load, the online event, the badge, opening
-   Zostatky). Two overlapping runs would both read queue[0] and both POST it
-   before either shifted it off, writing the same entry twice. */
-async function syncNow(){
-  if(syncing) return;
+let repeatSync = null; // null, or {full} when another sync was asked for during the running one
+/* The only place that talks to the server about the ledger. Full (load, online event, badge, opening Zostatky): sends the queue, loads the Sheet, asks for the password if needed. syncNow(false), after every change the user makes: only sends.
+   Called while already running (a note added while a receipt uploads), it does not start a second run but repeats when the current one ends.
+   Why: two runs would both read the same queue item and send it twice, and a later write could overtake an earlier one: a note would reach the Sheet before its entry. */
+async function syncNow(full=true){
+  if(syncing){
+    repeatSync = {full: full || (repeatSync!==null && repeatSync.full)};
+    return;
+  }
   syncing = true;
-  try{ await syncRun(); }
+  try{
+    let next = {full};
+    while(next){
+      repeatSync = null;
+      await syncRun(next.full);
+      next = repeatSync;
+    }
+  }
   finally{ syncing = false; }
 }
-async function syncRun(){
-  if(!PASS && !askPass()){ setBadge("off"); return; }
+/* Sends everything waiting, oldest first; returns when nothing sendable is left, throws when offline or refused.
+   Example: [setNote, add] against a server that does not know setNote yet -> add is sent, setNote stays queued for the next sync.
+   Why: the app goes live a few minutes before the backend is released, and in that gap one new kind of write must not hold back the meals behind it. */
+async function sendQueue(){
+  const notKnownYet = [];
+  let sending;
+  while((sending = queue.find(q=>!notKnownYet.includes(q)))){
+    const sent = sending;
+    const res = await apiPost(sent);
+    if(res.error==="unknown action"){ notKnownYet.push(sent); continue; }
+    if(!res.ok) throw new Error(res.error||"post failed");
+    // by identity, not shift(): saveSettings() may have changed the queue in the meantime
+    queue = queue.filter(q=>q!==sent); saveLS("ms_queue",queue);
+  }
+}
+/* One run. Offline -> the queue stays and the badge says "Offline (2 čaká)". full=false stops after sending, so a save never asks for the password and never replaces the form with newer settings. */
+async function syncRun(full){
+  if(!PASS && !(full && await askPass("Zadajte rodinné heslo na synchronizáciu."))){ setBadge("off"); storeUnsent(); return; }
   setBadge("sync");
   try{
-    while(queue.length){
-      const res = await apiPost(queue[0]);
-      if(!res.ok) throw new Error(res.error||"post failed");
-      queue.shift(); saveLS("ms_queue",queue);
-    }
+    await sendQueue();
+    if(!full){ setBadge("ok"); return; }
     const res = await apiGet();
     if(!res.ok) throw new Error(res.error||"list failed");
     // a server deployed before versioning existed sends no version
@@ -432,6 +672,8 @@ async function syncRun(){
       quotes = applyQuoteQueue(res.quotes);
       saveLS("ms_quotes", quotes);
     }
+    // adopting settings empties the meal form, so it waits until the user has answered an open tray
+    await trayAnswered();
     if(res.settings && (res.settings.updatedAt||0) > (S.updatedAt||0)){
       adoptServerSettings(res.settings);
       if(currentTab==="meal") renderMeal();
@@ -440,29 +682,33 @@ async function syncRun(){
     passRetried = false;
     setBadge("ok");
   }catch(e){
-    if(/unauthorized/i.test(String(e.message)) && !passRetried){
+    if(full && /unauthorized/i.test(String(e.message)) && !passRetried){
       passRetried = true;
-      if(askPass("Nesprávne heslo. Zadajte rodinné heslo:")) return syncRun(); // not syncNow: the mutex is held
+      if(await askPass("Nesprávne heslo. Skúste ho zadať znova.")) return syncRun(full); // not syncNow: the mutex is held
 
     }
     setBadge("off");
+    storeUnsent();
   }
   if(currentTab==="balances") renderBalances();
 }
-async function sendOrQueue(body){
-  try{
-    const res = await apiPost(body);
-    if(!res.ok) throw new Error(res.error||"failed");
-    setBadge("ok");
-  }catch(e){
-    queue.push(body);
-    if(!saveLS("ms_queue",queue) && body.entry && body.entry.photoB64){
-      delete body.entry.photoB64; delete body.entry.photoMime;
-      saveLS("ms_queue",queue);
-      alert("Málo miesta v prehliadači – záznam sa uloží, ale účtenka sa nepriloží.");
-    }
-    setBadge("off");
+/* Puts one change in the queue and sends it, or leaves it there until there is a connection: sendOrQueue({action:"delete", id:"a1"}).
+   Why always through the queue: until the server confirms it, applyQueue() keeps the change on the screen, and changes leave in the order they were made. */
+function sendOrQueue(body){
+  queue.push(body);
+  saveLS("ms_queue",queue); // a photo too big for the phone's storage still waits in memory; see storeUnsent
+  syncNow(false);
+}
+/* Makes sure the unsent queue survives closing the app. With a full phone storage it gives up receipt photos, newest first, only until the rest fits: [p1, p2] where p2 no longer fits -> p1 keeps its photo.
+   Why: a photo is about 200 kB, an entry 300 bytes, and losing the amount would be worse than losing the picture. */
+function storeUnsent(){
+  if(saveLS("ms_queue",queue)) return;
+  for(const q of queue.slice().reverse()){
+    if(q.action!=="add" || !q.entry.photoB64) continue;
+    delete q.entry.photoB64; delete q.entry.photoMime;
+    if(saveLS("ms_queue",queue)) break;
   }
+  notice("Málo miesta v prehliadači – záznam sa uloží, ale účtenka sa nepriloží.");
 }
 /* The local ledger keeps the small entry; only the outgoing copy carries the
    photo. The server answers with photoId/photoUrl on the next sync. */
@@ -471,6 +717,18 @@ function pushEntry(entry, photo){
   sendOrQueue({action:"add", entry: photo ? Object.assign({}, entry, photo) : entry});
 }
 function deleteEntry(id){ ledger = ledger.filter(e=>e.id!==id); saveLedger(); sendOrQueue({action:"delete", id}); }
+
+/* Asks for a new note for a saved entry, stores it and sends it: "" -> "nedeľný obed". Returns the changed entry, or null when cancelled or unchanged.
+   Why: people often save first and remember the note later; before this they had to delete the entry and type it again. */
+async function editNote(entry){
+  const values = await tray({title: entry.note ? "Upraviť poznámku" : "Pridať poznámku", ok:"Uložiť",
+    fields:[{label:"Za čo to bolo?", value:entry.note, placeholder:"napr. nedeľný obed, nákup v Lidli"}]});
+  if(!values || values[0]===(entry.note||"")) return null; // unchanged: sending it could overwrite a newer note from another phone
+  const note = values[0];
+  ledger = ledger.map(e=> e.id===entry.id ? withNote(e, note) : e); saveLedger();
+  sendOrQueue({action:"setNote", id:entry.id, note});
+  return withNote(entry, note);
+}
 
 /* ---------- balance math ---------- */
 function computeBalances(){
@@ -500,13 +758,15 @@ function computeBalances(){
 }
 
 /* ---------- meal tab ---------- */
+// the three ways to split a meal: value stored in the entry, label on the switch
+const MEAL_MODES = [["portions","Na porcie"],["sums","Konkrétne sumy"],["scan","Skenovať účet"]];
 function newMealState(){
   const portions={}; S.families.forEach(f=>portions[f]=0);
   const amounts={};  S.families.forEach(f=>amounts[f]=0);
   // mode: "portions" = odhad podľa porcií a cien, "sums" = konkrétne sumy z účtu,
   //       "scan" = naskenovaný účet s priradením položiek rodinám
-  return {date:today(), payer:"", mode:"portions", sel:new Set(), custom:[], portions, amounts, override:"",
-          items:null, scanTotal:null, scanBusy:false, note:"", photo:null};
+  return {date:today(), datePicked:false, payer:"", mode:"portions", sel:new Set(), custom:[], portions, amounts, override:"",
+          items:null, scanTotal:null, scanBusy:false, note:"", extrasOpen:false, photo:null};
 }
 
 /* ---------- bill scan & photo helpers ----------
@@ -527,7 +787,7 @@ function processPhoto(file, cb, maxDim, quality){
     URL.revokeObjectURL(img.src);
     cb(full.split(",")[1], preview);
   };
-  img.onerror=()=>{ URL.revokeObjectURL(img.src); alert("Obrázok sa nepodarilo načítať."); meal.scanBusy=false; renderMeal(); };
+  img.onerror=()=>{ URL.revokeObjectURL(img.src); notice("Obrázok sa nepodarilo načítať."); meal.scanBusy=false; renderMeal(); };
   img.src=URL.createObjectURL(file);
 }
 /* Priloženie bez skenovania: menší obrázok, aby sa zmestil do fronty pri
@@ -548,7 +808,7 @@ function scanBillImage(file){
       meal.scanTotal=res.total;
       meal.photo={b64, mime:"image/jpeg", preview}; // naskenovaný účet sa rovno priloží
     }catch(e){
-      alert("Skenovanie zlyhalo: "+e.message);
+      notice("Skenovanie zlyhalo: "+e.message);
     }
     meal.scanBusy=false; renderMeal();
   });
@@ -571,6 +831,18 @@ function scanShares(){
   for(const f in totals) totals[f]=round2(totals[f]);
   return {totals, unassigned, sharedSum:round2(sharedSum), participants};
 }
+/* Asks for one item: askItem({title:"Vlastná položka", priceLabel:"Cena na osobu"}) -> {name:"Guláš", price:3.5}, or null when cancelled.
+   discounts:true also accepts "-1,50"; without it a negative price is refused.
+   Why shared: the meal form, the scanned bill and the settings ask for the same two things, but only a bill can have a discount line. */
+async function askItem({title, priceLabel, discounts=false}){
+  const priceOk = price => discounts ? !isNaN(price) : price>=0; // NaN ("abc") fails both
+  const values = await tray({title, ok:"Pridať",
+    fields:[{label:"Názov", placeholder:"napr. Guláš"}, {...moneyField(priceLabel), minus:discounts}],
+    check:([name,price])=> !name ? "Zadajte názov." : !priceOk(parseMoney(price)) ? "Neplatná cena." : ""});
+  return values && {name:values[0], price:parseMoney(values[1])};
+}
+/* Draws the whole "Nová položka" form from `meal` and wires its buttons; mode "sums" shows the sums card, "scan" the bill card.
+   Why everything at once: `meal` holds all the input, so redrawing never loses what was typed. */
 function renderMeal(){
   if(!meal) meal = newMealState();
   const el = $("#tab-meal");
@@ -582,26 +854,23 @@ function renderMeal(){
     <div class="chips" id="m-chips">
       ${S.components.map((c,i)=>`<button class="chip ${meal.sel.has(i)?"on":""}" data-i="${i}">${esc(c.name)} <span class="p">${fmt(c.price)}</span></button>`).join("")}
       ${meal.custom.map((c,i)=>`<button class="chip on" data-c="${i}">${esc(c.name)} <span class="p">${fmt(c.price)} ${ico("x")}</span></button>`).join("")}
+      <button class="chip add" id="m-addcustom">+ Vlastná</button>
     </div>
-    <div class="spacer"></div>
-    <button class="btn small ghost" id="m-addcustom">+ Vlastná položka</button>
   </div>
   <div class="card">
-    <h2 class="ttl">Porcie na rodinu <span class="info"><button type="button" class="info-ico" aria-label="Koľko je porcia?">i</button><span class="info-pop">Dieťa = 0,5 porcie</span></span></h2>
+    <h2 class="ttl">Porcie na rodinu <span class="hint">dieťa = 0,5 porcie</span></h2>
     <div id="m-portions">
       ${S.families.map(f=>`
-        <div class="famrow"><span>${esc(f)}</span>
+        <div class="famrow"><span class="who">${esc(f)}<span class="hint share" data-share="${esc(f)}"></span></span>
           <span class="stepper">
-            <button data-f="${esc(f)}" data-d="-0.5">−</button>
-            <span class="val" id="p-${esc(f)}">${meal.portions[f]||0}</span>
-            <button data-f="${esc(f)}" data-d="0.5">+</button>
+            <button data-f="${esc(f)}" data-d="-0.5" aria-label="Ubrať pol porcie: ${esc(f)}">−</button>
+            <span class="val" id="p-${esc(f)}">${comma(meal.portions[f]||0)}</span>
+            <button data-f="${esc(f)}" data-d="0.5" aria-label="Pridať pol porcie: ${esc(f)}">+</button>
           </span>
         </div>`).join("")}
     </div>
-  </div>
-  <div class="card">
-    <h2>Celkom</h2>
-    <label>Poznám skutočnú cenu nákupu (voliteľné, prepíše odhad)</label>
+    <div class="spacer"></div>
+    <label for="m-override">Skutočná cena nákupu (voliteľné, prepíše odhad)</label>
     <input type="number" step="0.01" min="0" id="m-override" placeholder="nechaj prázdne ak nevieš" value="${meal.override}">
     <div class="spacer"></div>
     <div class="summary" id="m-summary"></div>
@@ -613,17 +882,15 @@ function renderMeal(){
     <h2 class="ttl">Sumy na rodinu <span class="info"><button type="button" class="info-ico" aria-label="Čo znamenajú + a −?">i</button><span class="info-pop">+ pripočíta ďalšiu položku z účtu (napr. nápoj 2 €), − odpočíta pri omyle. Na rodinu je stále len jedno výsledné číslo.</span></span></h2>
     <div id="m-amounts">
       ${S.families.map(f=>`
-        <div class="famrow"><span>${esc(f)}</span>
+        <div class="famrow"><span class="who">${esc(f)}</span>
           <span class="stepper">
-            <button data-af="${esc(f)}" data-op="-">−</button>
-            <span class="val" id="a-${esc(f)}">${fmt(meal.amounts[f]||0)}</span>
-            <button data-af="${esc(f)}" data-op="+">+</button>
+            <button data-af="${esc(f)}" data-op="-" aria-label="Odpočítať sumu: ${esc(f)}">−</button>
+            <span class="val">${fmt(meal.amounts[f]||0)}</span>
+            <button data-af="${esc(f)}" data-op="+" aria-label="Pripočítať sumu: ${esc(f)}">+</button>
           </span>
         </div>`).join("")}
     </div>
-  </div>
-  <div class="card">
-    <h2>Spolu za účet</h2>
+    <div class="spacer"></div>
     <div class="summary" id="m-summary"></div>
   </div>`;
 
@@ -632,14 +899,13 @@ function renderMeal(){
   <div class="card">
     <h2>Sken účtu</h2>
     ${meal.scanBusy ? `<div class="muted">${ico("spinner","spin")} Analyzujem účet… (zvyčajne do 15 s)</div>` : `
-      <input type="file" id="m-billcam" accept="image/*" capture="environment" style="display:none">
-      <input type="file" id="m-billfile" accept="image/*" style="display:none">
+      <input type="file" id="m-billcam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="m-billfile" accept="image/*" hidden>
       <div class="btnrow">
-        <button class="btn small" id="m-scancam">${ico("camera")} Odfotiť</button>
-        <button class="btn small ghost" id="m-scanpick">${ico("image")} Vybrať z galérie</button>
+        <button class="btn primary" id="m-scancam">${ico("camera")} Odfotiť</button>
+        <button class="btn ghost" id="m-scanpick">${ico("image")} Vybrať z galérie</button>
       </div>
-      ${meal.items ? `<div class="muted" style="margin-top:8px">Nový sken nahradí položky.</div>
-      <div class="btnrow" style="margin-top:8px"><button class="btn small ghost" id="m-additem">+ Pridať položku ručne</button></div>` : ""}
+      ${meal.items ? `<div class="muted" style="margin-top:8px">Nový sken nahradí položky.</div>` : ""}
     `}
   </div>
   ${meal.items ? `
@@ -649,8 +915,9 @@ function renderMeal(){
       ${meal.items.map((it,i)=>`
         <div class="scanitem">
           <div class="si-top">
-            <span>${esc(it.name)}</span>
-            <span><b data-editprice="${i}">${fmt(it.price)}</b> <button class="x" data-delitem="${i}">${ico("x")}</button></span>
+            <span class="what">${esc(it.name)}</span>
+            <button class="chip sm" data-editprice="${i}" aria-label="Opraviť cenu: ${esc(it.name)}">${fmt(it.price)}</button>
+            <button class="x" data-delitem="${i}" aria-label="Odstrániť položku: ${esc(it.name)}">${ico("x")}</button>
           </div>
           <div class="chips">
             ${S.families.map(f=>`<button class="chip sm ${it.fam===f?"on":""}" data-item="${i}" data-fam="${esc(f)}">${esc(f)}</button>`).join("")}
@@ -658,17 +925,23 @@ function renderMeal(){
           </div>
         </div>`).join("")}
     </div>
+    <div class="spacer"></div>
+    ${meal.scanBusy ? "" : `<button class="chip add" id="m-additem">+ Pridať položku ručne</button>`}
   </div>
   <div class="card">
-    <h2>Spolu za účet</h2>
+    <h2>Rozdelenie</h2>
     <div class="summary" id="m-summary"></div>
   </div>` : ""}`;
 
-  /* Poznámka + účtenka – rovnaké pre všetky tri režimy */
-  const notePhotoUI = `
+  /* Poznámka + účtenka – rovnaké pre všetky tri režimy. Zbalené, kým v nich nič nie je. */
+  const extrasOpen = meal.extrasOpen || meal.note || meal.photo;
+  const notePhotoUI = !extrasOpen ? `
+  <div class="card fold">
+    <button class="foldrow" id="m-extras">Poznámka a účtenka <span>Pridať</span></button>
+  </div>` : `
   <div class="card">
     <h2>Poznámka a účtenka</h2>
-    <label>Za čo to bolo?</label>
+    <label for="m-note">Za čo to bolo?</label>
     <input id="m-note" placeholder="napr. nedeľný obed, nákup v Lidli" value="${esc(meal.note)}">
     <div class="spacer"></div>
     ${meal.photo ? `
@@ -676,45 +949,43 @@ function renderMeal(){
         <img class="thumb" src="${meal.photo.preview}" alt="účtenka">
         <div>
           <div class="muted">${ico("check")} Účtenka priložená</div>
-          <button class="btn small danger" id="m-delphoto">Odstrániť</button>
+          <button class="btn danger" id="m-delphoto">Odstrániť</button>
         </div>
       </div>`
     : meal.mode==="scan" ? ""
-    : `<input type="file" id="m-photocam" accept="image/*" capture="environment" style="display:none">
-       <input type="file" id="m-photofile" accept="image/*" style="display:none">
+    : `<input type="file" id="m-photocam" accept="image/*" capture="environment" hidden>
+       <input type="file" id="m-photofile" accept="image/*" hidden>
        <div class="inforow">
          <span class="btnrow">
-           <button class="btn small ghost" id="m-addphotocam">${ico("camera")} Odfotiť</button>
-           <button class="btn small ghost" id="m-addphoto">${ico("image")} Vybrať z galérie</button>
+           <button class="btn ghost" id="m-addphotocam">${ico("camera")} Odfotiť</button>
+           <button class="btn ghost" id="m-addphoto">${ico("image")} Vybrať z galérie</button>
          </span>
-         <span class="info"><button type="button" class="info-ico" aria-label="Načo je toto tlačidlo?">i</button><span class="info-pop">Bez rozpoznávania položiek – len ako pripomienka, čo to bolo.</span></span>
+         <span class="info"><button type="button" class="info-ico" aria-label="Načo je toto tlačidlo?">i</button><span class="info-pop up">Bez rozpoznávania položiek – len ako pripomienka, čo to bolo.</span></span>
        </div>`}
   </div>`;
 
   el.innerHTML = `
+  <div id="m-result"></div>
   <div class="card">
-    <div class="row">
-      <div><label>Dátum</label><input type="date" id="m-date" value="${meal.date}"></div>
-      <div><label>Kto platil / varil?</label><select id="m-payer">
-        <option value="" ${meal.payer?"":"selected"} disabled>Vyberte…</option>
-        ${S.families.map(f=>`<option ${f===meal.payer?"selected":""}>${esc(f)}</option>`).join("")}
-      </select></div>
+    <h2 class="ttl">Kto platil / varil? <span class="datepill"><span id="m-datelabel">${dayLabel(meal.date)}</span><input type="date" id="m-date" aria-label="Dátum" value="${meal.date}"></span></h2>
+    <div class="payers" id="m-payers">
+      ${S.families.map(f=>`<button class="chip ${f===meal.payer?"on":""}" data-payer="${esc(f)}" aria-pressed="${f===meal.payer}">${esc(f)}</button>`).join("")}
     </div>
   </div>
-  <div class="card">
-    <h2>Spôsob prerozdelenia</h2>
-    <div class="chips">
-      <button class="chip ${meal.mode==="portions"?"on":""}" id="mode-portions">Na porcie</button>
-      <button class="chip ${meal.mode==="sums"?"on":""}" id="mode-sums">Konkrétne sumy</button>
-      <button class="chip ${meal.mode==="scan"?"on":""}" id="mode-scan">Skenovať účet</button>
+  <div class="card segments">
+    <div role="group" id="m-modes" aria-label="Spôsob prerozdelenia">
+      ${MEAL_MODES.map(([mode,label])=>`<button class="${mode===meal.mode?"on":""}" data-mode="${mode}" aria-pressed="${mode===meal.mode}">${label}</button>`).join("")}
     </div>
   </div>
   ${meal.mode==="sums" ? sumsUI : meal.mode==="scan" ? scanUI : portionsUI}
   ${notePhotoUI}
-  <button class="btn" id="m-save">Vypočítať a uložiť</button>
-  <div id="m-result"></div>`;
+  <div class="savebar">
+    <span><span class="label">Celkom</span><span class="total" id="m-total"></span></span>
+    <button class="btn big primary" id="m-save">Uložiť</button>
+  </div>`;
 
-  $("#m-note").oninput = e=>{ meal.note=e.target.value; };
+  if(extrasOpen) $("#m-note").oninput = e=>{ meal.note=e.target.value; };
+  else $("#m-extras").onclick = ()=>{ meal.extrasOpen=true; renderMeal(); $("#m-note").focus(); };
   /* two inputs, not one: `capture` sends Android straight to the camera and its
      absence sends it straight to the gallery, so neither alone offers a choice */
   const addPhotoBtn=$("#m-addphoto");
@@ -727,11 +998,25 @@ function renderMeal(){
   const delPhotoBtn=$("#m-delphoto");
   if(delPhotoBtn) delPhotoBtn.onclick = ()=>{ meal.photo=null; renderMeal(); };
 
-  $("#m-date").onchange = e=>{ meal.date=e.target.value; };
-  $("#m-payer").onchange = e=>{ meal.payer=e.target.value; updateSummary(); };
-  $("#mode-portions").onclick = ()=>{ if(meal.mode!=="portions"){ meal.mode="portions"; renderMeal(); } };
-  $("#mode-sums").onclick = ()=>{ if(meal.mode!=="sums"){ meal.mode="sums"; renderMeal(); } };
-  $("#mode-scan").onclick = ()=>{ if(meal.mode!=="scan"){ meal.mode="scan"; renderMeal(); } };
+  $("#m-date").onchange = e=>{
+    meal.date = e.target.value || today(); // the iPhone calendar has a "clear" button; an entry must have a date
+    meal.datePicked = true;
+    e.target.value = meal.date;
+    $("#m-datelabel").textContent = dayLabel(meal.date);
+  };
+  $("#m-payers").onclick = e=>{
+    const button=e.target.closest("[data-payer]"); if(!button) return;
+    meal.payer=button.dataset.payer;
+    document.querySelectorAll("#m-payers button").forEach(b=>{
+      b.classList.toggle("on", b===button);
+      b.setAttribute("aria-pressed", b===button);
+    });
+    updateSummary();
+  };
+  $("#m-modes").onclick = e=>{
+    const button=e.target.closest("[data-mode]"); if(!button) return;
+    meal.mode=button.dataset.mode; renderMeal();
+  };
 
   if(meal.mode==="scan"){
     if(!meal.scanBusy){
@@ -741,18 +1026,14 @@ function renderMeal(){
       $("#m-scanpick").onclick = ()=> $("#m-billfile").click();
       $("#m-scancam").onclick = ()=> $("#m-billcam").click();
       const addBtn=$("#m-additem");
-      if(addBtn) addBtn.onclick = ()=>{
-        const name=prompt("Názov položky:"); if(!name) return;
-        const raw=prompt("Cena ("+S.currency+"):"); if(raw===null) return;
-        const v=parseFloat(raw.replace(",", "."));
-        if(isNaN(v)){ alert("Neplatná suma"); return; }
-        meal.items=meal.items||[];
-        meal.items.push({name:name.trim(), price:round2(v), fam:null});
+      if(addBtn) addBtn.onclick = async ()=>{
+        const added=await askItem({title:"Pridať položku", priceLabel:"Cena", discounts:true}); if(!added) return;
+        meal.items.push({name:added.name, price:round2(added.price), fam:null});
         renderMeal();
       };
     }
     const itemsBox=$("#m-items");
-    if(itemsBox) itemsBox.onclick = e=>{
+    if(itemsBox) itemsBox.onclick = async e=>{
       const chip=e.target.closest("[data-item]");
       if(chip){
         const i=+chip.dataset.item, f=chip.dataset.fam;
@@ -763,34 +1044,33 @@ function renderMeal(){
       if(del){ meal.items.splice(+del.dataset.delitem,1); renderMeal(); return; }
       const ep=e.target.closest("[data-editprice]");
       if(ep){
-        const i=+ep.dataset.editprice;
-        const raw=prompt("Nová cena položky ("+S.currency+"):", meal.items[i].price);
-        if(raw===null) return;
-        const v=parseFloat(String(raw).replace(",", "."));
-        if(isNaN(v)){ alert("Neplatná suma"); return; }
-        meal.items[i].price=round2(v); renderMeal(); return;
+        const item=meal.items[+ep.dataset.editprice];
+        const values=await tray({title:item.name, ok:"Uložiť cenu",
+          fields:[{...moneyField("Nová cena", item.price), minus:true}],
+          check:([price])=> isNaN(parseMoney(price)) ? "Neplatná suma." : ""});
+        if(!values) return;
+        item.price=round2(parseMoney(values[0])); renderMeal(); return;
       }
     };
   }else if(meal.mode==="sums"){
-    $("#m-amounts").onclick = e=>{
+    $("#m-amounts").onclick = async e=>{
       const b=e.target.closest("button"); if(!b) return;
-      const f=b.dataset.af, op=b.dataset.op;
-      const raw=prompt(op==="+"
-        ? "Suma na pripočítanie pre '"+f+"' ("+S.currency+"):"
-        : "Suma na odpočítanie pre '"+f+"' ("+S.currency+"):");
-      if(raw===null || raw.trim()==="") return;
-      const v=parseFloat(raw.replace(",", "."));
-      if(isNaN(v)||v<=0){ alert("Neplatná suma"); return; }
-      const next = round2((meal.amounts[f]||0) + (op==="+"? v : -v));
-      if(next<0){ alert("Výsledok by bol záporný ("+fmt(next)+"). Odpočítavaš viac, než je zadané."); return; }
-      meal.amounts[f]=next;
-      document.getElementById("a-"+f).textContent=fmt(next);
-      updateSummary();
+      const f=b.dataset.af, sign = b.dataset.op==="+" ? 1 : -1;
+      // what the family would have after this step: 5 € and typed "2" -> 7 (with +) or 3 (with −)
+      const next = typed => round2((meal.amounts[f]||0) + sign*parseMoney(typed));
+      const values=await tray({title:f, ok: sign===1 ? "Pripočítať" : "Odpočítať",
+        fields:[moneyField(sign===1 ? "Suma na pripočítanie" : "Suma na odpočítanie")],
+        check:([typed])=> !(parseMoney(typed)>0) ? "Neplatná suma."
+          : next(typed)<0 ? "Výsledok by bol záporný ("+fmt(next(typed))+"). Odpočítavaš viac, než je zadané."
+          : ""});
+      if(!values) return;
+      meal.amounts[f]=next(values[0]);
+      renderMeal();
     };
   }else{
     $("#m-override").oninput = e=>{ meal.override=e.target.value; updateSummary(); };
     $("#m-chips").onclick = e=>{
-      const chip=e.target.closest(".chip"); if(!chip) return;
+      const chip=e.target.closest(".chip:not(.add)"); if(!chip) return;
       if(chip.dataset.i!==undefined){
         const i=+chip.dataset.i;
         meal.sel.has(i)?meal.sel.delete(i):meal.sel.add(i);
@@ -800,17 +1080,15 @@ function renderMeal(){
       }
       updateSummary();
     };
-    $("#m-addcustom").onclick = ()=>{
-      const name=prompt("Názov položky (napr. Guláš):"); if(!name) return;
-      const p=parseFloat(prompt("Cena na osobu ("+S.currency+"):")||"");
-      if(isNaN(p)||p<0){ alert("Neplatná cena"); return; }
-      meal.custom.push({name, price:p}); renderMeal();
+    $("#m-addcustom").onclick = async ()=>{
+      const added=await askItem({title:"Vlastná položka", priceLabel:"Cena na osobu"}); if(!added) return;
+      meal.custom.push(added); renderMeal();
     };
     $("#m-portions").onclick = e=>{
       const b=e.target.closest("button"); if(!b) return;
       const f=b.dataset.f, d=parseFloat(b.dataset.d);
       meal.portions[f]=Math.max(0, round2((meal.portions[f]||0)+d));
-      document.getElementById("p-"+f).textContent=meal.portions[f];
+      document.getElementById("p-"+f).textContent=comma(meal.portions[f]);
       updateSummary();
     };
   }
@@ -848,46 +1126,52 @@ function mealCalc(){
   }
   return {perPerson, totalPortions, total, shares};
 }
+/* Refreshes the total in the save bar and the breakdown in the form after every tap.
+   Example (portions, Baba Soňa paid): total "24,40 €", under "Hupčíkovci" their share "12,20 €", nothing under Baba Soňa.
+   Why the shares sit in the family rows in "portions" mode: the number changes right beside the button that changed it. */
 function updateSummary(){
-  const box=$("#m-summary"); if(!box) return; // v režime skenu bez položiek sa súhrn nezobrazuje
   const c=mealCalc();
-  const owes = meal.payer
-    ? Object.keys(c.shares).filter(f=>f!==meal.payer)
-        .map(f=>`<div>${esc(f)} → ${esc(meal.payer)}: <b>${fmt(c.shares[f])}</b></div>`).join("")
-    : '<div class="muted">Vyberte, kto platil / varil.</div>';
+  $("#m-total").textContent = fmt(c.total);
+  const box=$("#m-summary"); if(!box) return; // v režime skenu bez položiek sa súhrn nezobrazuje
+  const payerHint = meal.payer ? "" : '<div class="muted">Vyberte, kto platil / varil.</div>';
+  if(meal.mode==="portions"){
+    document.querySelectorAll("[data-share]").forEach(el=>{
+      const f=el.dataset.share;
+      el.textContent = c.shares[f] && f!==meal.payer ? fmt(c.shares[f]) : "";
+    });
+    box.innerHTML = `
+      <div>Na osobu: <b>${fmt(c.perPerson)}</b> · Porcie: <b>${comma(c.totalPortions)}</b></div>
+      ${payerHint || (c.totalPortions ? "" : '<div class="muted">Pridaj porcie, aby si videl, kto koľko dlží.</div>')}`;
+    return;
+  }
+  const owes = payerHint || Object.keys(c.shares).filter(f=>f!==meal.payer)
+    .map(f=>`<div>${esc(f)} → ${esc(meal.payer)}: <b>${fmt(c.shares[f])}</b></div>`).join("");
   if(meal.mode==="scan"){
     const mismatch = meal.scanTotal!=null && !c.unassigned && Math.abs(meal.scanTotal-c.total)>0.011;
     box.innerHTML = `
-      <div class="big">${fmt(c.total)}</div>
       ${meal.scanTotal!=null?`<div>Na účte: <b>${fmt(meal.scanTotal)}</b>${mismatch?` <span class="muted">${ico("alert")} nesedí s priradenými položkami</span>`:" "+ico("check")}</div>`:""}
       ${c.unassigned?`<div class="muted">${ico("alert")} Nepriradené položky: ${c.unassigned}</div>`:""}
       ${owes || '<div class="muted">Prirad položky rodinám, aby si videl, kto koľko dlží.</div>'}`;
     return;
   }
-  if(meal.mode==="sums"){
-    $("#m-summary").innerHTML = `
-      <div class="big">${fmt(c.total)}</div>
-      <div class="muted">Porovnaj s celkovou sumou na účte.</div>
-      ${owes || '<div class="muted">Pridaj sumy, aby si videl, kto koľko dlží.</div>'}`;
-    return;
-  }
-  $("#m-summary").innerHTML = `
-    <div>Na osobu: <b>${fmt(c.perPerson)}</b> · Porcie: <b>${c.totalPortions}</b></div>
-    <div class="big">${fmt(c.total)}</div>
-    ${owes || '<div class="muted">Pridaj porcie, aby si videl, kto koľko dlží.</div>'}`;
+  box.innerHTML = `
+    <div class="muted">Porovnaj súčet dole s celkovou sumou na účte.</div>
+    ${owes || '<div class="muted">Pridaj sumy, aby si videl, kto koľko dlží.</div>'}`;
 }
+/* Checks the form, stores the entry and shows who owes what: "Hupčíkovci platia Babe Soni 12,20 €".
+   Why the confirmation is at the top: the form empties itself and the page returns to its start, ready for the next entry. */
 function saveMeal(){
-  if(!meal.payer){ alert("Vyberte, kto platil / varil."); return; }
+  if(!meal.payer){ notice("Vyberte, kto platil / varil."); return; }
   const c=mealCalc();
   if(meal.mode==="scan"){
-    if(!meal.items||!meal.items.length){ alert("Najprv naskenujte účet."); return; }
-    if(c.unassigned>0){ alert("Priraďte všetky položky (nepriradené: "+c.unassigned+")."); return; }
-    if(c.total<=0){ alert("Suma účtu musí byť kladná."); return; }
+    if(!meal.items||!meal.items.length){ notice("Najprv naskenujte účet."); return; }
+    if(c.unassigned>0){ notice("Priraďte všetky položky (nepriradené: "+c.unassigned+")."); return; }
+    if(c.total<=0){ notice("Suma účtu musí byť kladná."); return; }
   }else if(meal.mode==="sums"){
-    if(c.total<=0){ alert("Zadajte aspoň jednu sumu."); return; }
+    if(c.total<=0){ notice("Zadajte aspoň jednu sumu."); return; }
   }else{
-    if(c.totalPortions<=0){ alert("Zadajte aspoň jednu porciu."); return; }
-    if(c.total<=0){ alert("Vyberte položky jedla alebo zadajte celkovú sumu."); return; }
+    if(c.totalPortions<=0){ notice("Zadajte aspoň jednu porciu."); return; }
+    if(c.total<=0){ notice("Vyberte položky jedla alebo zadajte celkovú sumu."); return; }
   }
   const desc = meal.mode==="sums" ? "Účet – konkrétne sumy"
     : meal.mode==="scan" ? "Účet – sken"
@@ -901,14 +1185,25 @@ function saveMeal(){
   if(meal.mode==="scan") entry.items = meal.items.map(it=>({name:it.name, price:it.price, fam:it.fam}));
   if(meal.note.trim()) entry.note = meal.note.trim();
   pushEntry(entry, meal.photo ? {photoB64:meal.photo.b64, photoMime:meal.photo.mime} : null);
-  const owes=Object.keys(c.shares).filter(f=>f!==meal.payer);
-  const html = `<div class="result"><b>${ico("check")} Uložené</b>
-    ${entry.note?`<div>${ico("note")} ${esc(entry.note)}</div>`:""}
-    ${meal.photo?`<div>${ico("camera")} Účtenka sa ukladá…</div>`:""}
-    ${owes.map(f=>`<div>${esc(f)} ${vb(f,"plati")} ${esc(dat(meal.payer))} <b>${fmt(c.shares[f])}</b></div>`).join("")||"<div>Nič sa nedlží – platiteľ jedol sám.</div>"}
-  </div>`;
+  const photoAttached = !!meal.photo;
   meal=newMealState(); renderMeal();
-  $("#m-result").innerHTML=html;
+  showSaved(entry, photoAttached);
+  window.scrollTo(0,0);
+}
+/* The green confirmation above the form: "Uložené", who pays whom, and a button to add or change the note right away.
+   Why separate from saveMeal: it is drawn again after the note changes. */
+function showSaved(entry, photoAttached){
+  const owes=Object.keys(entry.shares).filter(f=>f!==entry.payer);
+  $("#m-result").innerHTML = `<div class="result"><b>${ico("check")} Uložené</b>
+    ${entry.note?`<div>${ico("note")} ${esc(entry.note)}</div>`:""}
+    ${photoAttached?`<div>${ico("camera")} Účtenka sa ukladá…</div>`:""}
+    ${owes.map(f=>`<div>${esc(f)} ${vb(f,"plati")} ${esc(dat(entry.payer))} <b>${fmt(entry.shares[f])}</b></div>`).join("")||"<div>Nič sa nedlží – platiteľ jedol sám.</div>"}
+    <button class="btn outline" id="m-savednote">${ico("note")} ${entry.note ? "Upraviť poznámku" : "Pridať poznámku"}</button>
+  </div>`;
+  $("#m-savednote").onclick = async ()=>{
+    const changed = await editNote(entry);
+    if(changed) showSaved(changed, photoAttached);
+  };
 }
 
 /* ---------- babin výrok dňa ----------
@@ -949,8 +1244,8 @@ function quoteCardHtml(){
   const q = quoteOfDay();
   return `
   <div class="card">
-    <h2>Babin výrok dňa</h2>
-    ${q ? `<div class="quotebox">„${esc(q)}“</div>`
+    <h2 class="quote-title">Babin výrok dňa</h2>
+    ${q ? `<p class="quote">„${esc(q)}“</p>`
         : `<div class="muted">Zatiaľ žiadne výroky – pridajte prvý v Nastaveniach.</div>`}
   </div>`;
 }
@@ -960,6 +1255,33 @@ function histExtras(e){
   return (e.note?`<div class="sub note">${ico("note")} ${esc(e.note)}</div>`:"")
     + (e.photoUrl?`<a class="sub" href="${esc(e.photoUrl)}" target="_blank" rel="noopener">${ico("camera")} Zobraziť účtenku</a>`:"");
 }
+/* One line of the history, e.g. title "Polievka, Príloha", facts ["25. 12. 2026, zaplatila Baba Soňa","Hupčíkovci: 2"], amount "15,95 €".
+   Why one function for both kinds: a meal and a settlement differ only in these texts, so they always look the same. */
+function historyRow(e, title, facts, amount){
+  return `
+    <div class="hist">
+      <div class="what">
+        <b>${title}</b>
+        ${facts.map(fact=>`<div class="sub">${fact}</div>`).join("")}
+        ${histExtras(e)}
+      </div>
+      <div class="side">
+        <span class="amt">${fmt(amount)}</span>
+        <span class="actions">
+          <button class="x" data-note="${esc(e.id)}" aria-label="${e.note ? "Upraviť" : "Pridať"} poznámku">${ico("note")}</button>
+          <button class="x" data-del="${esc(e.id)}" aria-label="Odstrániť záznam">${ico("x")}</button>
+        </span>
+      </div>
+    </div>`;
+}
+/* Who got what in a meal: portions "Hupčíkovci: 2,5", or sums "Hupčíkovci: 12,20 €" when the bill was entered by amounts or scanned. */
+function mealSplitText(e){
+  const bySums = e.mode==="sums" || e.mode==="scan";
+  return Object.entries((bySums ? e.shares : e.portions)||{})
+    .map(([f,v])=> esc(f)+": "+(bySums ? fmt(v) : esc(comma(v)))).join(" · ");
+}
+/* Draws the "Zostatky" tab: výrok dňa, who owes whom, the whole history; and wires settling, notes and deleting.
+   Why redrawn whole after every change: debts and history both come from the ledger, so they can never disagree. */
 function renderBalances(){
   const pairs=computeBalances();
   const hist=ledger.slice().sort((a,b)=> (b.date||"").localeCompare(a.date||"") || (b.id>a.id?1:-1));
@@ -967,85 +1289,85 @@ function renderBalances(){
   <div class="card">
     <h2>Kto komu dlží</h2>
     ${pairs.length? pairs.map((p,i)=>`
-      <div class="owe">
-        <span>${esc(p.from)} → ${esc(p.to)}</span>
-        <span class="amt">${fmt(p.amount)}</span>
-        <button class="btn small ghost" data-settle="${i}">Vyrovnať</button>
+      <div class="debt">
+        <span class="who">${esc(p.from)} → ${esc(p.to)}<span class="amt">${fmt(p.amount)}</span></span>
+        <button class="btn ghost" data-settle="${i}">Vyrovnať</button>
       </div>`).join("") : `<div class="muted">${ico("checkCircle")} Všetko vyrovnané</div>`}
   </div>
   <div class="card">
     <h2>História (${hist.length})</h2>
-    ${hist.map(e=> e.kind==="meal" ? `
-      <div class="hist"><div>
-        <div><b>${esc(e.payer)}</b> ${vb(e.payer,"zaplatil")} ${fmt(e.total)} — ${esc(e.desc||"")}</div>
-        <div class="sub">${esc(e.date||"")} · ${(e.mode==="sums"||e.mode==="scan")
-          ? Object.entries(e.shares||{}).map(([f,v])=>esc(f)+": "+fmt(v)).join(", ")
-          : Object.entries(e.portions||{}).map(([f,v])=>esc(f)+": "+v).join(", ")}</div>
-        ${histExtras(e)}
-      </div><button class="x" data-del="${e.id}">${ico("x")}</button></div>` : `
-      <div class="hist"><div>
-        <div>${ico("banknote")} <b>${esc(e.from)}</b> ${vb(e.from,"zaplatil")} <b>${esc(dat(e.to))}</b> ${fmt(e.amount)}</div>
-        <div class="sub">${esc(e.date||"")} · vyrovnanie</div>
-        ${histExtras(e)}
-      </div><button class="x" data-del="${e.id}">${ico("x")}</button></div>`).join("") || '<div class="muted">Zatiaľ žiadne jedlá.</div>'}
+    ${hist.map(e=>{
+      const when=esc(fmtDate(e.date||""));
+      if(e.kind==="meal") return historyRow(e, esc(e.desc||"Jedlo"),
+        [`${when}, ${vb(e.payer,"zaplatil")} ${esc(e.payer)}`, mealSplitText(e)], e.total);
+      return historyRow(e, "Vyrovnanie "+esc(dat(e.to)), [`${when}, ${vb(e.from,"zaplatil")} ${esc(e.from)}`], e.amount);
+    }).join("") || '<div class="muted">Zatiaľ žiadne jedlá.</div>'}
   </div>`;
-  $("#tab-balances").onclick = e=>{
+  $("#tab-balances").onclick = async e=>{
     const s=e.target.closest("[data-settle]");
     if(s){
       const p=pairs[+s.dataset.settle];
-      const v=prompt(`Koľko ${vb(p.from,"zaplatil")} ${p.from} ${dat(p.to)}?`, p.amount.toFixed(2));
-      if(v===null) return;
-      const amt=parseFloat(v);
-      if(isNaN(amt)||amt<=0){ alert("Neplatná suma"); return; }
-      const n=prompt("Poznámka k platbe (voliteľné):","");
-      const st={id:uid(), kind:"settlement", date:today(), from:p.from, to:p.to, amount:round2(amt)};
-      if(n && n.trim()) st.note=n.trim();
+      const values=await tray({title:`${p.from} ${vb(p.from,"plati")} ${dat(p.to)}`, ok:"Vyrovnať",
+        fields:[moneyField("Suma", p.amount), {label:"Poznámka (voliteľné)"}],
+        check:([amount])=> !(parseMoney(amount)>0) ? "Neplatná suma." : ""});
+      if(!values) return;
+      const st={id:uid(), kind:"settlement", date:today(), from:p.from, to:p.to, amount:round2(parseMoney(values[0]))};
+      if(values[1]) st.note=values[1];
       pushEntry(st);
       renderBalances(); return;
     }
+    const n=e.target.closest("[data-note]");
+    if(n){
+      if(await editNote(ledger.find(entry=>entry.id===n.dataset.note))) renderBalances();
+      return;
+    }
     const d=e.target.closest("[data-del]");
-    if(d && confirm("Odstrániť tento záznam?")){ deleteEntry(d.dataset.del); renderBalances(); }
+    if(!d) return;
+    const confirmed=await tray({title:"Odstrániť tento záznam?", ok:"Odstrániť", destroy:true});
+    if(confirmed){ deleteEntry(d.dataset.del); renderBalances(); }
   };
 }
 
 /* ---------- settings tab ---------- */
+/* Draws "Nastavenia" (password, families, prices, výroky) and wires it; an edited field is saved as soon as it is left.
+   Why redrawn after adding or deleting a row: every row carries its position in the list, and the positions shift. */
 function renderSettings(){
   $("#tab-settings").innerHTML = `
   <div class="card">
     <h2>Synchronizácia s Google Sheet</h2>
-    <label>Rodinné heslo</label>
-    <input id="s-pass" value="${esc(PASS)}" placeholder="rovnaké ako v Apps Scripte">
+    <label for="s-pass">Rodinné heslo</label>
+    <input id="s-pass" autocapitalize="off" value="${esc(PASS)}" placeholder="rovnaké ako v Apps Scripte">
     <div class="spacer"></div>
-    <button class="btn small" id="s-testconn">Uložiť a otestovať pripojenie</button>
+    <button class="btn primary" id="s-testconn">Uložiť a otestovať pripojenie</button>
     <div class="muted" id="s-connmsg" style="margin-top:6px"></div>
     <div class="muted" id="s-version" style="margin-top:6px">${esc(versionText())}</div>
   </div>
   <div class="card">
     <h2>Rodiny</h2>
     <div id="s-fams">${S.families.map((f,i)=>`
-      <div class="listrow"><input value="${esc(f)}" data-fam="${i}"><button class="x" data-delfam="${i}">${ico("x")}</button></div>`).join("")}
+      <div class="listrow"><input value="${esc(f)}" data-fam="${i}" aria-label="Názov rodiny"><button class="x" data-delfam="${i}" aria-label="Odstrániť rodinu: ${esc(f)}">${ico("x")}</button></div>`).join("")}
     </div>
-    <button class="btn small ghost" id="s-addfam">+ Pridať rodinu</button>
+    <button class="btn ghost" id="s-addfam">+ Pridať rodinu</button>
   </div>
   <div class="card">
     <h2 class="ttl">Predvolené ceny na osobu <span class="info"><button type="button" class="info-ico" aria-label="Ako sa synchronizujú?">i</button><span class="info-pop">Ceny, rodiny a mena sa synchronizujú cez Google Sheet na všetky zariadenia.</span></span></h2>
     <div id="s-comps">${S.components.map((c,i)=>`
       <div class="listrow">
-        <input value="${esc(c.name)}" data-cname="${i}">
-        <input class="price" type="number" step="0.1" min="0" value="${c.price}" data-cprice="${i}">
-        <button class="x" data-delcomp="${i}">${ico("x")}</button>
+        <input value="${esc(c.name)}" data-cname="${i}" aria-label="Názov položky">
+        <input class="price" type="number" step="0.1" min="0" value="${c.price}" data-cprice="${i}" aria-label="Cena na osobu">
+        <button class="x" data-delcomp="${i}" aria-label="Odstrániť položku: ${esc(c.name)}">${ico("x")}</button>
       </div>`).join("")}
     </div>
-    <button class="btn small ghost" id="s-addcomp">+ Pridať položku</button>
+    <button class="btn ghost" id="s-addcomp">+ Pridať položku</button>
     <div class="spacer"></div>
-    <label>Symbol meny</label>
+    <label for="s-curr">Symbol meny</label>
     <input id="s-curr" value="${esc(S.currency)}" style="max-width:90px">
   </div>
   <div class="card">
     <h2 class="ttl">Babine výroky <span class="info"><button type="button" class="info-ico" aria-label="Ako to funguje?">i</button><span class="info-pop">Každý deň sa v Zostatkoch ukáže jeden výrok. Všetky sú v hárku „Výroky“ v Google Sheete – tam sa dajú prečítať, opraviť alebo zmazať.</span></span></h2>
-    <textarea id="s-newquote" placeholder="Napíšte nový babin výrok…" style="min-height:64px"></textarea>
+    <textarea id="s-newquote" placeholder="Napíšte nový babin výrok…" aria-label="Nový babin výrok"></textarea>
     <div class="spacer"></div>
-    <button class="btn small" id="s-addquote">+ Pridať výrok</button>
+    <button class="btn primary" id="s-addquote">+ Pridať výrok</button>
     <div class="muted" id="s-qmsg" style="margin-top:8px"></div>
   </div>`;
 
@@ -1089,15 +1411,16 @@ function renderSettings(){
   };
   $("#tab-settings").onclick = e=>{
     const df=e.target.closest("[data-delfam]");
-    if(df){ if(S.families.length<=1){alert("Ponechajte aspoň jednu rodinu.");return;}
+    if(df){ if(S.families.length<=1){notice("Ponechajte aspoň jednu rodinu.");return;}
       S.families.splice(+df.dataset.delfam,1); saveSettings(); meal=null; renderSettings(); return; }
     const dc=e.target.closest("[data-delcomp]");
     if(dc){ S.components.splice(+dc.dataset.delcomp,1); saveSettings(); meal=null; renderSettings(); return; }
   };
-  $("#s-addfam").onclick = ()=>{
-    const n=prompt("Názov rodiny:"); if(!n) return;
-    if(S.families.includes(n.trim())){ alert("Názov už existuje."); return; }
-    S.families.push(n.trim()); saveSettings(); meal=null; renderSettings();
+  $("#s-addfam").onclick = async ()=>{
+    const values=await tray({title:"Pridať rodinu", fields:[{label:"Názov rodiny"}], ok:"Pridať",
+      check:([name])=> !name ? "Zadajte názov." : S.families.includes(name) ? "Názov už existuje." : ""});
+    if(!values) return;
+    S.families.push(values[0]); saveSettings(); meal=null; renderSettings();
   };
   $("#s-addquote").onclick = ()=>{
     const ta=$("#s-newquote"), t=ta.value.trim(), msg=$("#s-qmsg");
@@ -1110,11 +1433,9 @@ function renderSettings(){
     ta.value="";
     msg.innerHTML=ico("check")+" Výrok pridaný – objaví sa v Zostatkoch.";
   };
-  $("#s-addcomp").onclick = ()=>{
-    const n=prompt("Názov položky:"); if(!n) return;
-    const p=parseFloat(prompt("Cena na osobu ("+S.currency+"):")||"");
-    if(isNaN(p)||p<0){ alert("Neplatná cena"); return; }
-    S.components.push({name:n.trim(),price:p}); saveSettings(); meal=null; renderSettings();
+  $("#s-addcomp").onclick = async ()=>{
+    const added=await askItem({title:"Pridať položku", priceLabel:"Cena na osobu"}); if(!added) return;
+    S.components.push(added); saveSettings(); meal=null; renderSettings();
   };
   /* ===== ZAKOMENTOVANÉ (júl 2026): obsluhy tlačidiel karty „Záloha" =====
      Zbytočné od zavedenia synchronizácie cez Google Sheet (pozri komentár
@@ -1172,7 +1493,17 @@ document.addEventListener("click", e=>{
   }
   if(!e.target.closest(".info")) document.querySelectorAll(".info-pop.show").forEach(p=>p.classList.remove("show"));
 });
-window.addEventListener("online", syncNow);
+/* Moves an untouched form to the new day when the app comes back to the screen: opened on 30. 12., looked at again on 31. 12. -> "Dnes, 31. 12.".
+   A date the user picked stays; only its label is corrected ("Dnes, 30. 12." -> "30. 12. 2026").
+   Why: a phone keeps the app open overnight, and the pill would go on calling yesterday "Dnes". */
+function refreshDate(){
+  if(!meal) return; // the form is redrawn with a fresh date when its tab is opened
+  if(!meal.datePicked) meal.date = today();
+  $("#m-date").value = meal.date;
+  $("#m-datelabel").textContent = dayLabel(meal.date);
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) refreshDate(); });
+window.addEventListener("online", ()=>syncNow());
 $("#env-test").hidden = IS_PROD;
 renderMeal(); renderBalances(); renderSettings();
 syncNow();
